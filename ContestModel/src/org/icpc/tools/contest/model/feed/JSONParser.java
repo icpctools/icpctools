@@ -44,10 +44,7 @@ public class JSONParser {
 		}
 
 		public String getString(String key) {
-			String value = (String) props.get(key);
-			if (value == null)
-				return null;
-			return unescape(value);
+			return (String) props.get(key);
 		}
 
 		public Object[] getArray(String key) {

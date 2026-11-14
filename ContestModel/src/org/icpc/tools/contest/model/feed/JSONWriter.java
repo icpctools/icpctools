@@ -91,7 +91,7 @@ public class JSONWriter extends Writer {
 				w.write(",");
 			isFirst = false;
 
-			w.write("\"" + key + "\":");
+			w.write("\"" + escape(key) + "\":");
 			writeValue(obj.get(key));
 		}
 		w.write("}");
