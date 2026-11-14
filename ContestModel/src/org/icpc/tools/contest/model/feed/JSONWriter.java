@@ -65,22 +65,25 @@ public class JSONWriter extends Writer {
 	}
 
 	private void writeValue(Object value) throws IOException {
-		if (value == null)
+		if (value == null) {
 			w.write("null");
-		else if (value instanceof String)
+		} else if (value instanceof String) {
 			w.write("\"" + escape((String) value) + "\"");
-		else if (value instanceof Boolean)
+		} else if (value instanceof Boolean) {
 			w.write((Boolean) value ? "true" : "false");
-		else if (value instanceof Double)
+		} else if (value instanceof Double) {
 			w.write(df.format(((Double) value).doubleValue()));
-		else if (value instanceof Integer)
+		} else if (value instanceof Integer) {
 			w.write(nf.format(((Integer) value).intValue()));
-		else if (value instanceof Long)
+		} else if (value instanceof Long) {
 			w.write(nf.format(((Long) value).longValue()));
-		else if (value instanceof JsonObject)
+		} else if (value instanceof java.math.BigDecimal) {
+			w.write(value.toString());
+		} else if (value instanceof JsonObject) {
 			writeObject((JsonObject) value);
-		else if (value instanceof Object[])
+		} else if (value instanceof Object[]) {
 			writeArray((Object[]) value);
+		}
 	}
 
 	public void writeObject(JsonObject obj) throws IOException {

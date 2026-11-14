@@ -3,6 +3,7 @@ package org.icpc.tools.contest.model.feed;
 import static org.junit.Assert.*;
 
 import java.io.StringWriter;
+import java.math.BigDecimal;
 
 import org.icpc.tools.contest.model.feed.JSONParser.JsonObject;
 import org.junit.Test;
@@ -41,4 +42,39 @@ public class JSONParserTest {
 		assertEquals(output.toString(), rewritten.toString());
 	}
 
+	@Test
+	public void typedModePreservesNestedValuesAndNumericPrecisionWhenRewritten() throws Exception {
+		String text = "{\"nested\":{\"a\\\"b\":\"literal\\\\n and \\u00e5\"},"
+				+ "\"values\":[true,null,123,\"123\",1.2345678901234567890123456789,9007199254740993]}";
+		JsonObject parsed = new JSONParser(text, true).readObject();
+		StringWriter output = new StringWriter();
+		new JSONWriter(output).writeObject(parsed);
+		JsonObject rewritten = new JSONParser(output.toString(), true).readObject();
+		assertEquals("literal\\n and å", rewritten.getJsonObject("nested").getString("a\"b"));
+		Object[] values = rewritten.getArray("values");
+		assertEquals(Boolean.TRUE, values[0]);
+		assertNull(values[1]);
+		assertEquals(new BigDecimal("123"), values[2]);
+		assertEquals("123", values[3]);
+		assertEquals(new BigDecimal("1.2345678901234567890123456789"), values[4]);
+		assertEquals(new BigDecimal("9007199254740993"), values[5]);
+	}
+
+	@Test
+	public void numericGettersAcceptTypedNumbers() {
+		JsonObject object = new JSONParser("{\"integer\":42,\"long\":1700000000000,\"decimal\":1.25}", true).readObject();
+		assertEquals(42, object.getInt("integer"));
+		assertEquals(1700000000000L, object.getLong("long"));
+		assertEquals(1.25, object.getDouble("decimal"), 0);
+		assertEquals(-1, object.getInt("missing"));
+	}
+
+	@Test
+	public void typedModeKeepsNullAndStringValuesDistinct() {
+		JsonObject object = new JSONParser("{\"nullValue\":null,\"text\":\"null\",\"number\":1}", true).readObject();
+		assertTrue(object.isNull("nullValue"));
+		assertTrue(object.isNull("missing"));
+		assertEquals("null", object.getString("text"));
+		assertFalse(object.isNull("number"));
+	}
 }

@@ -22,6 +22,7 @@ public class JSONParser {
 
 	private String s;
 	private int ind;
+	private boolean preserveTypes;
 
 	public static class JsonObject {
 		public Map<String, Object> props = new SimpleMap();
@@ -32,11 +33,10 @@ public class JSONParser {
 
 		public boolean isNull(String key) {
 			Object o = props.get(key);
-			if (o == null)
+			if (o == null) {
 				return true;
-
-			String s = (String) o;
-			return "null".equals(s);
+			}
+			return "null".equals(o);
 		}
 
 		public Object get(String key) {
@@ -68,10 +68,11 @@ public class JSONParser {
 
 		public int getInt(String key) {
 			try {
-				String value = (String) props.get(key);
-				if (value == null)
+				Object value = props.get(key);
+				if (value == null) {
 					return -1;
-				return Integer.parseInt(value);
+				}
+				return Integer.parseInt(value.toString());
 			} catch (Exception e) {
 				return -1;
 			}
@@ -79,10 +80,11 @@ public class JSONParser {
 
 		public long getLong(String key) {
 			try {
-				String value = (String) props.get(key);
-				if (value == null)
+				Object value = props.get(key);
+				if (value == null) {
 					return -1;
-				return Long.parseLong(value);
+				}
+				return Long.parseLong(value.toString());
 			} catch (Exception e) {
 				return -1;
 			}
@@ -90,10 +92,11 @@ public class JSONParser {
 
 		public double getDouble(String key) {
 			try {
-				String value = (String) props.get(key);
-				if (value == null)
+				Object value = props.get(key);
+				if (value == null) {
 					return Double.NaN;
-				return Double.parseDouble(value);
+				}
+				return Double.parseDouble(value.toString());
 			} catch (Exception e) {
 				return Double.NaN;
 			}
@@ -122,6 +125,12 @@ public class JSONParser {
 		if (s == null)
 			throw new IllegalArgumentException("Invalid JSON: null");
 		this.s = s;
+	}
+
+	/** Preserve JSON numbers for lossless object read/write cycles. */
+	public JSONParser(String s, boolean preserveTypes) {
+		this(s);
+		this.preserveTypes = preserveTypes;
 	}
 
 	public JSONParser(File f) throws IOException {
@@ -230,7 +239,7 @@ public class JSONParser {
 					else if ("null".equals(ss))
 						return null;
 
-					return ss;
+					return preserveTypes ? new java.math.BigDecimal(ss) : ss;
 				}
 			}
 			// TODO: fail if not whitespace
@@ -304,6 +313,9 @@ public class JSONParser {
 
 	public JsonObject readObject() {
 		JsonObject obj = new JsonObject();
+		if (preserveTypes) {
+			obj.props = new java.util.LinkedHashMap<>();
+		}
 
 		int lastInd = ind;
 		Token t = nextToken();
