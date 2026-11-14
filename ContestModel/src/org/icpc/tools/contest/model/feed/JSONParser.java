@@ -409,7 +409,7 @@ public class JSONParser {
 				c = val.charAt(i++);
 				if (c == 'u') {
 					// read the xxxx
-					String sx = val.substring(i, 4);
+					String sx = val.substring(i, i + 4);
 					sb.append((char) Integer.parseUnsignedInt(sx, 16));
 					i += 4;
 				} else {
