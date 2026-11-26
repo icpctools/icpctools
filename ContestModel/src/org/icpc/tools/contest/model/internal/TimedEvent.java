@@ -3,8 +3,6 @@ package org.icpc.tools.contest.model.internal;
 import java.util.List;
 
 import org.icpc.tools.contest.model.IContest;
-import org.icpc.tools.contest.model.feed.RelativeTime;
-import org.icpc.tools.contest.model.feed.Timestamp;
 
 public abstract class TimedEvent extends ContestObject {
 	private static final String CONTEST_TIME = "contest_time";
@@ -44,9 +42,9 @@ public abstract class TimedEvent extends ContestObject {
 	@Override
 	protected void getProperties(Properties props) {
 		if (contestTime != Long.MIN_VALUE)
-			props.addLiteralString(CONTEST_TIME, RelativeTime.format(contestTime));
+			props.addRelativeTime(CONTEST_TIME, contestTime);
 		if (time != Long.MIN_VALUE)
-			props.addLiteralString(TIME, Timestamp.format(time));
+			props.addTimestamp(TIME, time);
 	}
 
 	@Override

@@ -8,6 +8,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.imageio.ImageIO;
 
@@ -46,6 +47,14 @@ public abstract class ContestObject implements IContestObject {
 		public void addFileRefSubs(String key, FileReferenceList value);
 
 		public void addArray(String key, String[] value);
+
+		default void addTimestamp(String key, long value) {
+			addLiteralString(key, Timestamp.format(value));
+		}
+
+		default void addRelativeTime(String key, long value) {
+			addLiteralString(key, RelativeTime.format(value));
+		}
 	}
 
 	public ContestObject() {
@@ -229,6 +238,69 @@ public abstract class ContestObject implements IContestObject {
 
 	protected void getProperties(Properties props) {
 		props.addString(ID, id);
+	}
+
+	/**
+	 * Collects the names of emitted properties without building a map or formatting times.
+	 */
+	protected final void addPropertyNames(Set<String> names) {
+		getProperties(new Properties() {
+			@Override
+			public void addString(String key, String value) {
+				add(key, value);
+			}
+
+			@Override
+			public void addLiteralString(String key, String value) {
+				add(key, value);
+			}
+
+			@Override
+			public void addInt(String key, int value) {
+				addName(key);
+			}
+
+			@Override
+			public void addDouble(String key, double value) {
+				addName(key);
+			}
+
+			@Override
+			public void add(String key, Object value) {
+				if (value != null)
+					addName(key);
+			}
+
+			@Override
+			public void addFileRef(String key, FileReferenceList value) {
+				add(key, value);
+			}
+
+			@Override
+			public void addFileRefSubs(String key, FileReferenceList value) {
+				add(key, value);
+			}
+
+			@Override
+			public void addArray(String key, String[] value) {
+				add(key, value);
+			}
+
+			@Override
+			public void addTimestamp(String key, long value) {
+				addName(key);
+			}
+
+			@Override
+			public void addRelativeTime(String key, long value) {
+				addName(key);
+			}
+
+			private void addName(String key) {
+				if (key != null && !names.contains(key))
+					names.add(key);
+			}
+		});
 	}
 
 	@Override

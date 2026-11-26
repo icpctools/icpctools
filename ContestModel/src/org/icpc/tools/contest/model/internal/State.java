@@ -8,7 +8,6 @@ import org.icpc.tools.contest.model.IState;
 import org.icpc.tools.contest.model.RemovedInterval;
 import org.icpc.tools.contest.model.feed.JSONParser;
 import org.icpc.tools.contest.model.feed.JSONParser.JsonObject;
-import org.icpc.tools.contest.model.feed.Timestamp;
 
 // need initial (empty) state if contest data doesn't have one, otherwise endpoint is null
 public class State extends ContestObject implements IState {
@@ -149,19 +148,19 @@ public class State extends ContestObject implements IState {
 	@Override
 	protected void getProperties(Properties props) {
 		if (floorReady != null)
-			props.addLiteralString(FLOOR_READY, Timestamp.format(floorReady));
+			props.addTimestamp(FLOOR_READY, floorReady);
 		if (started != null)
-			props.addLiteralString(STARTED, Timestamp.format(started));
+			props.addTimestamp(STARTED, started);
 		if (ended != null)
-			props.addLiteralString(ENDED, Timestamp.format(ended));
+			props.addTimestamp(ENDED, ended);
 		if (frozen != null)
-			props.addLiteralString(FROZEN, Timestamp.format(frozen));
+			props.addTimestamp(FROZEN, frozen);
 		if (thawed != null)
-			props.addLiteralString(THAWED, Timestamp.format(thawed));
+			props.addTimestamp(THAWED, thawed);
 		if (finalized != null)
-			props.addLiteralString(FINALIZED, Timestamp.format(finalized));
+			props.addTimestamp(FINALIZED, finalized);
 		if (endOfUpdates != null)
-			props.addLiteralString(END_OF_UPDATES, Timestamp.format(endOfUpdates));
+			props.addTimestamp(END_OF_UPDATES, endOfUpdates);
 		if (removedIntervals != null) {
 			StringBuilder sb = new StringBuilder("[");
 			boolean first = true;
