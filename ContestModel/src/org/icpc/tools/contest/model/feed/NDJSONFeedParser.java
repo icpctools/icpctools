@@ -5,8 +5,8 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.icpc.tools.contest.Trace;
 import org.icpc.tools.contest.model.IContestObject;
@@ -144,7 +144,7 @@ public class NDJSONFeedParser implements Closeable {
 
 				// add/replace set
 				Object[] objs = (Object[]) data;
-				List<String> ids = new ArrayList<>();
+				Set<String> ids = new HashSet<>();
 				for (Object o : objs) {
 					try {
 						JsonObject jo = (JsonObject) o;

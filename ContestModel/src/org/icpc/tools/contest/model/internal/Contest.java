@@ -192,7 +192,7 @@ public class Contest implements IContest {
 		}
 
 		// update known properties
-		addKnownProperty(obj.getType(), obj.getProperties());
+		addKnownProperties(obj);
 	}
 
 	public boolean isConfigurationLoaded() {
@@ -203,7 +203,22 @@ public class Contest implements IContest {
 		isConfigLoaded = true;
 	}
 
-	public void addKnownProperty(IContestObject.ContestType type, Map<String, Object> props) {
+	private void addKnownProperties(IContestObject obj) {
+		if (!(obj instanceof ContestObject)) {
+			addKnownProperty(obj.getType(), obj.getProperties());
+			return;
+		}
+
+		int ord = obj.getType().ordinal();
+		Set<String> knownProps = allKnownProperties[ord];
+		if (knownProps == null) {
+			knownProps = new SimpleSet();
+			allKnownProperties[ord] = knownProps;
+		}
+		((ContestObject) obj).addPropertyNames(knownProps);
+	}
+
+	private void addKnownProperty(IContestObject.ContestType type, Map<String, Object> props) {
 		if (type == null || props == null)
 			return;
 

@@ -176,14 +176,21 @@ public class JSONParser {
 	}
 
 	private String readValueBody() {
-		StringBuilder sb = new StringBuilder(s.length() - ind);
+		int start = ind;
+		StringBuilder sb = null;
 
 		while (true) {
 			char c = s.charAt(ind++);
-			if (c == '"')
-				return sb.toString();
+			if (c == '"') {
+				if (sb == null)
+					return s.substring(start, ind - 1);
+				return sb.append(s, start, ind - 1).toString();
+			}
 
 			if (c == '\\') {
+				if (sb == null)
+					sb = new StringBuilder();
+				sb.append(s, start, ind - 1);
 				if (ind >= s.length())
 					throw new IllegalArgumentException("Unexpected value");
 
@@ -209,8 +216,8 @@ public class JSONParser {
 						c = '\f';
 					sb.append(c);
 				}
-			} else
-				sb.append(c);
+				start = ind;
+			}
 
 			if (ind >= s.length())
 				throw new IllegalArgumentException("Unexpected value");

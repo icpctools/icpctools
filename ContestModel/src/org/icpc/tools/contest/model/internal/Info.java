@@ -11,8 +11,6 @@ import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IContestObject;
 import org.icpc.tools.contest.model.IInfo;
 import org.icpc.tools.contest.model.feed.ContestAPIHelper;
-import org.icpc.tools.contest.model.feed.RelativeTime;
-import org.icpc.tools.contest.model.feed.Timestamp;
 
 public class Info extends ContestObject implements IInfo {
 	private static final String NAME = "name";
@@ -312,13 +310,13 @@ public class Info extends ContestObject implements IInfo {
 		props.addString(FORMAL_NAME, formalName);
 
 		if (startTime != null)
-			props.addLiteralString(START_TIME, Timestamp.format(startTime.longValue()));
+			props.addTimestamp(START_TIME, startTime.longValue());
 		if (pauseTime != null)
-			props.addLiteralString(COUNTDOWN_PAUSE_TIME, RelativeTime.format(pauseTime));
+			props.addRelativeTime(COUNTDOWN_PAUSE_TIME, pauseTime.longValue());
 
-		props.addLiteralString(DURATION, RelativeTime.format(duration));
+		props.addRelativeTime(DURATION, duration);
 		if (freezeDuration != null)
-			props.addLiteralString(SCOREBOARD_FREEZE_DURATION, RelativeTime.format(freezeDuration));
+			props.addRelativeTime(SCOREBOARD_FREEZE_DURATION, freezeDuration.longValue());
 
 		if (scoreboardType != null) {
 			if (ScoreboardType.PASS_FAIL.equals(scoreboardType))
@@ -327,13 +325,13 @@ public class Info extends ContestObject implements IInfo {
 				props.addLiteralString(SCOREBOARD_TYPE, "score");
 		}
 		if (thawTime != null)
-			props.addLiteralString(SCOREBOARD_THAW_TIME, Timestamp.format(thawTime.longValue()));
+			props.addTimestamp(SCOREBOARD_THAW_TIME, thawTime.longValue());
 
 		if (penalty != null) {
 			if (ContestAPIHelper.is2023_06()) {
 				props.addInt(PENALTY_TIME, (int) (penalty.longValue() / (60 * 1000L)));
 			} else {
-				props.addLiteralString(PENALTY_TIME, RelativeTime.format(penalty));
+				props.addRelativeTime(PENALTY_TIME, penalty.longValue());
 			}
 		}
 

@@ -8,8 +8,6 @@ import org.icpc.tools.contest.model.IContestObject;
 import org.icpc.tools.contest.model.IJudgement;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.feed.Decimal;
-import org.icpc.tools.contest.model.feed.RelativeTime;
-import org.icpc.tools.contest.model.feed.Timestamp;
 
 public class Judgement extends ContestObject implements IJudgement {
 	private static final String START_CONTEST_TIME = "start_contest_time";
@@ -174,17 +172,17 @@ public class Judgement extends ContestObject implements IJudgement {
 			props.add(MAX_RUN_TIME, Decimal.format(maxRunTime));
 		try {
 			if (startContestTime != Integer.MIN_VALUE)
-				props.addLiteralString(START_CONTEST_TIME, RelativeTime.format(startContestTime));
+				props.addRelativeTime(START_CONTEST_TIME, startContestTime.longValue());
 			if (startTime != Long.MIN_VALUE)
-				props.addLiteralString(START_TIME, Timestamp.format(startTime));
+				props.addTimestamp(START_TIME, startTime);
 		} catch (Exception e) {
 			Trace.trace(Trace.WARNING, "Invalid time: " + startContestTime + " / " + startTime, e);
 		}
 		try {
 			if (endContestTime != null)
-				props.addLiteralString(END_CONTEST_TIME, RelativeTime.format(endContestTime));
+				props.addRelativeTime(END_CONTEST_TIME, endContestTime.longValue());
 			if (endTime != null)
-				props.addLiteralString(END_TIME, Timestamp.format(endTime));
+				props.addTimestamp(END_TIME, endTime);
 		} catch (Exception e) {
 			Trace.trace(Trace.WARNING, "Invalid time: " + endContestTime + " / " + endTime, e);
 		}
