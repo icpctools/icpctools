@@ -91,6 +91,9 @@ public class DiskContestSource extends ContestSource {
 	private Validation configValidation = new Validation();
 	private Map<String, List<FileReference>> cache = new HashMap<>();
 
+	// temporary cache of directory listings used only during initial load
+	private Map<File, File[]> initialDirectoryListings = null;
+
 	private Team defaultTeam = new Team();
 	private Person defaultPerson = new Person();
 
@@ -553,6 +556,19 @@ public class DiskContestSource extends ContestSource {
 		return list;
 	}
 
+	/**
+	 * Reuses directory listings on the initial loading thread. Other threads and later resource
+	 * scans always read the directory again.
+	 */
+	private File[] getDirectoryListing(File folder) {
+		if (initialDirectoryListings == null)
+			return folder.listFiles();
+
+		if (!initialDirectoryListings.containsKey(folder))
+			initialDirectoryListings.put(folder, folder.listFiles());
+		return initialDirectoryListings.get(folder);
+	}
+
 	protected List<FileReference> getCache(File folder) {
 		List<FileReference> list = cache.get(folder.getAbsolutePath());
 		if (list != null)
@@ -567,7 +583,7 @@ public class DiskContestSource extends ContestSource {
 		// verify cache
 		List<FileReference> currentList = new ArrayList<>();
 		try {
-			File[] files = folder.listFiles();
+			File[] files = getDirectoryListing(folder);
 			if (files == null || files.length == 0) {
 				cache.put(folder.getAbsolutePath(), currentList);
 				return currentList;
@@ -618,7 +634,7 @@ public class DiskContestSource extends ContestSource {
 		// verify cache
 		List<FileReference> currentList = new ArrayList<>();
 		try {
-			File[] files = folder.listFiles();
+			File[] files = getDirectoryListing(folder);
 			boolean diff = false;
 			if (files != null) {
 				for (File f : files) {
@@ -744,6 +760,15 @@ public class DiskContestSource extends ContestSource {
 
 	@Override
 	protected void initializeContestImpl() throws Exception {
+		initialDirectoryListings = new HashMap<>();
+		try {
+			loadLocalContest();
+		} finally {
+			initialDirectoryListings = null;
+		}
+	}
+
+	private void loadLocalContest() throws Exception {
 		long time = System.currentTimeMillis();
 		contest.setHashCode(getDiskHash());
 		contest.addModifier((c, obj) -> {
@@ -1056,51 +1081,49 @@ public class DiskContestSource extends ContestSource {
 			folder = new File(root, pattern.folder);
 
 		FileReferenceList refList = new FileReferenceList();
-		if (!folder.exists()) {
+		File[] files = getDirectoryListing(folder);
+		if (files == null)
 			return refList;
-		}
 
 		List<String> hrefs = new ArrayList<>();
 		for (String ext : pattern.extensions) {
-			File[] files = folder.listFiles(
-					(dir, name) -> (name.toLowerCase().startsWith(pattern.name) && name.toLowerCase().endsWith("." + ext)));
+			for (File file : files) {
+				String name = file.getName();
+				String lowerName = name.toLowerCase();
+				if (!lowerName.startsWith(pattern.name) || !lowerName.endsWith("." + ext))
+					continue;
 
-			if (files != null) {
-				for (File file : files) {
-					String diff = file.getName();
-					diff = diff.substring(pattern.name.length(), diff.length() - ext.length() - 1);
-					FileReference ref = getMetadata(pattern.url + diff, file);
-					if (ref != null) {
-						// update the href if it is already in use (e.g. for logo.svg and logo.png)
-						int count = 2;
-						while (hrefs.contains(ref.href)) {
-							ref.href = "contests/" + contestId + "/" + pattern.url + diff + count;
-							count += 1;
-						}
-						refList.add(ref);
-						hrefs.add(ref.href);
+				String diff = name.substring(pattern.name.length(), name.length() - ext.length() - 1);
+				FileReference ref = getMetadata(pattern.url + diff, file);
+				if (ref != null) {
+					// update the href if it is already in use (e.g. for logo.svg and logo.png)
+					int count = 2;
+					while (hrefs.contains(ref.href)) {
+						ref.href = "contests/" + contestId + "/" + pattern.url + diff + count;
+						count += 1;
 					}
+					refList.add(ref);
+					hrefs.add(ref.href);
 				}
 			}
 		}
 
-		// folder-based files (e.g. HLS recordings), where the folder matches the pattern and contains
-		// an index file, e.g. reaction.webcam/index.m3u8
-		File[] folders = folder
-				.listFiles((dir, name) -> name.toLowerCase().startsWith(pattern.name) && new File(dir, name).isDirectory());
-		if (folders != null) {
-			for (File f : folders) {
-				for (String ext : pattern.extensions) {
-					File file = new File(f, "index." + ext);
-					if (!file.isFile())
-						continue;
+		// folder-based files (e.g. HLS recordings), where the folder matches the pattern and
+		// contains an index file, e.g. reaction.webcam/index.m3u8
+		for (File f : files) {
+			if (!f.getName().toLowerCase().startsWith(pattern.name) || !f.isDirectory())
+				continue;
 
-					String diff = f.getName().substring(pattern.name.length());
-					FileReference ref = getMetadata(pattern.url + diff + "/" + file.getName(), file);
-					if (ref != null && !hrefs.contains(ref.href)) {
-						refList.add(ref);
-						hrefs.add(ref.href);
-					}
+			for (String ext : pattern.extensions) {
+				File file = new File(f, "index." + ext);
+				if (!file.isFile())
+					continue;
+
+				String diff = f.getName().substring(pattern.name.length());
+				FileReference ref = getMetadata(pattern.url + diff + "/" + file.getName(), file);
+				if (ref != null && !hrefs.contains(ref.href)) {
+					refList.add(ref);
+					hrefs.add(ref.href);
 				}
 			}
 		}
