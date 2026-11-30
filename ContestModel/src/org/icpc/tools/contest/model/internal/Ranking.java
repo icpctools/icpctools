@@ -13,7 +13,7 @@ import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ITeam;
 
 public class Ranking {
-	private static Collator collator;
+	private static Comparator<String> nameComparator;
 
 	private Ranking() {
 		// do not call
@@ -23,11 +23,13 @@ public class Ranking {
 		// Java ignores spaces by default in collation rules, so we need to add a rule for it
 		RuleBasedCollator englishCollator = (RuleBasedCollator) Collator.getInstance(Locale.US);
 		String rules = englishCollator.getRules();
+		Collator collator;
 		try {
 			collator = new RuleBasedCollator(rules.replaceAll("<'_'", "<' '<'_'"));
 		} catch (ParseException e) {
 			collator = englishCollator;
 		}
+		nameComparator = Comparator.nullsLast(collator);
 	}
 
 	protected static void rankIt(IContest contest, ITeam[] teams, IStanding[] standings, int[] order) {
@@ -44,7 +46,6 @@ public class Ranking {
 			sortedOrder[i] = order[i];
 
 		boolean passFail = contest.getScoreboardType() == ScoreboardType.PASS_FAIL;
-		Comparator<String> nameComparator = Comparator.nullsLast(collator);
 		Arrays.sort(sortedOrder, (i, j) -> {
 			IStanding si = standings[i];
 			IStanding sj = standings[j];
