@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -102,6 +103,7 @@ public class ResolverUI {
 	private boolean isPresenter;
 	private Screen screen = Screen.MAIN;
 	private boolean showInfo;
+	private boolean showHelp;
 	private int advanceLineRow;
 	private boolean pauseScroll = false;
 
@@ -227,6 +229,15 @@ public class ResolverUI {
 				if (teamListPresentation == null || !isPresenter || !active)
 					return;
 
+				if ('?' == e.getKeyChar()) {
+					showHelp = !showHelp;
+					return;
+				}
+				if (KeyEvent.VK_ESCAPE == e.getKeyCode() && !e.isControlDown() && !e.isShiftDown() && showHelp) {
+					showHelp = false;
+					return;
+				}
+
 				if ('r' == e.getKeyChar() || 'R' == e.getKeyChar() || 'b' == e.getKeyChar() || 'B' == e.getKeyChar()
 						|| KeyEvent.VK_PAGE_UP == e.getKeyCode())
 					processAction(Action.REVERSE);
@@ -286,7 +297,13 @@ public class ResolverUI {
 				orgPresentation.setContest(contest);
 			}
 		} else {
-			splashPresentation = new SplashPresentation();
+			splashPresentation = new SplashPresentation() {
+				@Override
+				public void paint(Graphics2D g) {
+					super.paint(g);
+					paintHook(g);
+				}
+			};
 			splashPresentation.setContest(contest);
 		}
 
@@ -409,6 +426,10 @@ public class ResolverUI {
 	}
 
 	private void paintHook(Graphics2D g) {
+		if (showHelp) {
+			paintHelpOverlay(g);
+			return;
+		}
 		if (!showInfo)
 			return;
 
@@ -446,6 +467,81 @@ public class ResolverUI {
 			g.drawString(s, 10, fm.getAscent() + 10);
 		} catch (Exception e) {
 			Trace.trace(Trace.ERROR, "Error painting message overlay", e);
+		}
+	}
+
+	private static final String[][] SHORTCUTS = {
+			{ "Space / f / PgDn", "Next step" }, { "r / b / PgUp", "Previous step" },
+			{ "2 / 1", "Fast forward / rewind" }, { "0", "Restart from beginning" },
+			{ "+ / - / Up / Down", "Faster / slower resolution" }, { "[ / ]", "Slower / faster scrolling" },
+			{ "j", "Reset speeds" }, { "p", "Pause / resume scrolling" },
+			{ "i", "Toggle submission info" }, { "s", "Swap screens" },
+			{ "Ctrl+L / Shift+L", "Dark / light mode" }, { "Ctrl+D", "Toggle debug info" },
+			{ "Ctrl+Q / Ctrl+Esc", "Quit" }, { "? / Esc", "Toggle / close help" } };
+
+	private void paintHelpOverlay(Graphics2D g) {
+		Dimension d = currentPresentation != null ? currentPresentation.getSize() : window.getSize();
+		if (d.width <= 0 || d.height <= 0)
+			return;
+		boolean light = currentPresentation != null && currentPresentation.isLightMode();
+		Graphics2D g2 = (Graphics2D) g.create();
+		try {
+			g2.setComposite(AlphaComposite.SrcOver);
+			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+			float fs = Math.max(12f, Math.min(22f, d.height / 42f));
+			Font titleFont = ICPCFont.getMasterFont().deriveFont(Font.BOLD, fs * 1.3f);
+			Font keyFont = ICPCFont.getMasterFont().deriveFont(Font.BOLD, fs * 0.9f);
+			Font descFont = ICPCFont.getMasterFont().deriveFont(Font.PLAIN, fs);
+			FontMetrics titleFm = g2.getFontMetrics(titleFont), keyFm = g2.getFontMetrics(keyFont), descFm = g2.getFontMetrics(descFont);
+
+			int padX = Math.round(fs * 1.5f), padY = Math.round(fs * 1.1f), colGap = Math.round(fs * 1.1f);
+			int rowH = Math.round(descFm.getHeight() * 1.35f), titleGap = Math.round(fs * 0.7f);
+			int maxKeyW = 0, maxDescW = 0, count = 0;
+			for (String[] row : SHORTCUTS) {
+				if (listener == null && "s".equals(row[0]))
+					continue;
+				maxKeyW = Math.max(maxKeyW, keyFm.stringWidth(row[0]));
+				maxDescW = Math.max(maxDescW, descFm.stringWidth(row[1]));
+				count++;
+			}
+
+			String title = "Keyboard Shortcuts";
+			int cardW = Math.max(titleFm.stringWidth(title), maxKeyW + colGap + maxDescW) + padX * 2;
+			int cardH = padY * 2 + titleFm.getHeight() + titleGap + count * rowH;
+			float scale = Math.min(1f, Math.min(d.width * 0.9f / cardW, d.height * 0.9f / cardH));
+			g2.setColor(light ? new Color(255, 255, 255, 140) : new Color(0, 0, 0, 140));
+			g2.fillRect(0, 0, d.width, d.height);
+			g2.translate((d.width - cardW * scale) / 2.0, (d.height - cardH * scale) / 2.0);
+			if (scale < 1f)
+				g2.scale(scale, scale);
+
+			int r = Math.round(fs * 0.7f);
+			g2.setColor(light ? new Color(250, 251, 253, 242) : new Color(24, 26, 32, 238));
+			g2.fillRoundRect(0, 0, cardW, cardH, r, r);
+			g2.setColor(light ? new Color(0, 0, 0, 45) : new Color(255, 255, 255, 45));
+			g2.drawRoundRect(0, 0, cardW, cardH, r, r);
+
+			g2.setFont(titleFont);
+			g2.setColor(light ? Color.BLACK : Color.WHITE);
+			g2.drawString(title, (cardW - titleFm.stringWidth(title)) / 2, padY + titleFm.getAscent());
+
+			int y = padY + titleFm.getHeight() + titleGap;
+			for (String[] row : SHORTCUTS) {
+				if (listener == null && "s".equals(row[0]))
+					continue;
+				int baseline = y + (rowH - descFm.getHeight()) / 2 + descFm.getAscent();
+				g2.setFont(keyFont);
+				g2.setColor(light ? new Color(28, 88, 176) : new Color(145, 185, 255));
+				g2.drawString(row[0], padX + maxKeyW - keyFm.stringWidth(row[0]), baseline);
+				g2.setFont(descFont);
+				g2.setColor(light ? new Color(35, 38, 45) : new Color(230, 233, 240));
+				g2.drawString(row[1], padX + maxKeyW + colGap, baseline);
+				y += rowH;
+			}
+		} finally {
+			g2.dispose();
 		}
 	}
 
