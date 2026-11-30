@@ -6,7 +6,6 @@ import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IResult;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.ContestData;
 import org.icpc.tools.presentation.contest.internal.ICPCFont;
 import org.icpc.tools.presentation.contest.internal.Utility;
@@ -66,7 +65,7 @@ public class ProblemSummaryChart extends AbstractChartPresentation {
 			for (int j = 0; j < numProblems; j++) {
 				IResult r = contest.getResult(team, j);
 				totalAttempts[j] += r.getNumSubmissions();
-				if (r.getStatus() == Status.SOLVED)
+				if (r.isSolved())
 					totalSolved[j]++;
 			}
 		}

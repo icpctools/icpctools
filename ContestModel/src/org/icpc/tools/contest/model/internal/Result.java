@@ -18,6 +18,7 @@ public class Result implements IResult {
 	private long pendingPenalty;
 	private double score;
 	private boolean isFTS;
+	private boolean isSolved;
 
 	public Result() {
 		super();
@@ -54,12 +55,17 @@ public class Result implements IResult {
 	}
 
 	@Override
+	public boolean isSolved() {
+		return isSolved;
+	}
+
+	@Override
 	public double getScore() {
 		return score;
 	}
 
 	protected void addSubmission(Contest contest, ISubmission s, IJudgement j, IJudgementType jt) {
-		if (status == Status.SOLVED) {
+		if (isSolved) {
 			// Already solved. For pass-fail we do nothing. For scoring:
 			// - If we have no judgement type, it is a solve after the freeze, so reset the status
 			// - If we do have a judgement type and the score increased, update the score
@@ -72,6 +78,7 @@ public class Result implements IResult {
 					if (problem.getMaxScore() != null && score < problem.getMaxScore()) {
 						numPending++;
 						status = Status.SUBMITTED;
+						isSolved = false;
 					}
 				} else if (jt.isSolved() && j.getScore() != null) {
 					if (j.getScore() > score) {
@@ -91,6 +98,7 @@ public class Result implements IResult {
 		} else {
 			if (jt.isSolved()) {
 				status = Status.SOLVED;
+				isSolved = true;
 				numJudged++;
 				penalty = pendingPenalty;
 				if (j.getScore() != null)
@@ -139,6 +147,6 @@ public class Result implements IResult {
 
 	@Override
 	public String toString() {
-		return "Result [" + getStatus() + ", " + getNumSubmissions() + ", " + getContestTime() + "]";
+		return "Result [" + isSolved + ", " + getNumSubmissions() + ", " + getContestTime() + "]";
 	}
 }

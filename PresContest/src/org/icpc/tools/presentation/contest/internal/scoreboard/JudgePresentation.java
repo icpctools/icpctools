@@ -17,7 +17,6 @@ import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.ITeamResult;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.Animator;
 import org.icpc.tools.presentation.contest.internal.Animator.Movement;
 import org.icpc.tools.presentation.contest.internal.ICPCColors;
@@ -366,7 +365,7 @@ public class JudgePresentation extends AbstractScoreboardPresentation {
 					s = (run.related.length + 1) + "\u200A-\u200A" + s;
 				ShadedRectangle.drawRoundRect(g, xx, rowH + CUBE_INSET / 2 + 3, cubeWidth, cubeHeight, contest,
 						run.submission, 0, s);
-			} else if (r.getStatus() == Status.SOLVED) {
+			} else if (r.isSolved()) {
 				String s = "";
 				// text was too distracting - just show the semi-transparent problem colour
 				// String s = r.getNumSubmissions() + "";

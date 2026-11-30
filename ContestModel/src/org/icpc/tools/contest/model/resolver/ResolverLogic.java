@@ -21,7 +21,6 @@ import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.ITeamResult;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.contest.model.TypeFilter;
 import org.icpc.tools.contest.model.internal.Contest;
 import org.icpc.tools.contest.model.internal.ResolverPresentation;
@@ -263,7 +262,7 @@ public class ResolverLogic {
 				int probIndex = contest.getProblemIndex(submission.getProblemId());
 				IResult result = contest.getResult(team, probIndex);
 
-				if (result.getStatus() != Status.SUBMITTED) {
+				if (result.getNumPending() == 0) {
 					IJudgement[] sjs = finalContest.getJudgementsBySubmissionId(submission.getId());
 					if (sjs != null) {
 						for (IJudgement sj : sjs)
@@ -314,7 +313,7 @@ public class ResolverLogic {
 		IResult r = contest.getResult(team, problemId);
 
 		// check if the specified submission is "pending"
-		if (r.getStatus() != Status.SUBMITTED) {
+		if (r.getNumPending() == 0) {
 			Trace.trace(Trace.ERROR, "Trying to resolve a judged submission");
 			return false;
 		}
@@ -352,11 +351,11 @@ public class ResolverLogic {
 		IResult finalResult = finalContest.getResult(team, problemId);
 
 		// double check that the two match
-		if (newResult.getStatus() != finalResult.getStatus())
-			Trace.trace(Trace.ERROR, "Results don't match! " + newResult + " -> " + finalResult);
+		if (newResult.isSolved() != finalResult.isSolved())
+			Trace.trace(Trace.ERROR, "Results don't match! " + newResult.isSolved() + " -> " + finalResult.isSolved());
 
 		// return true if the pending submission was a YES; false otherwise
-		return newResult.getStatus() == Status.SOLVED;
+		return newResult.isSolved();
 	}
 
 	private void resolveEverything(boolean startWithJudgeQueue) {
@@ -714,7 +713,7 @@ public class ResolverLogic {
 				return false;
 			for (int i = 0; i < numProblems; i++) {
 				IResult r = contest.getResult(team, i);
-				if (r.getStatus() == Status.SUBMITTED)
+				if (r.getNumPending() > 0)
 					return false;
 			}
 		}
@@ -888,7 +887,7 @@ public class ResolverLogic {
 					int pInd = contest.getProblemIndexByLabel(ps.problemLabel);
 					if (pInd >= 0) {
 						IResult r1 = contest.getResult(team, pInd);
-						if (r1.getStatus() == Status.SUBMITTED) {
+						if (r1.getNumPending() > 0) {
 							return new SubmissionInfo(team, problems[pInd].getId());
 						}
 					}
@@ -898,7 +897,7 @@ public class ResolverLogic {
 			// otherwise, default to pick left
 			for (int j = 0; j < numProblems; j++) {
 				IResult r1 = contest.getResult(team, j);
-				if (r1.getStatus() == Status.SUBMITTED) {
+				if (r1.getNumPending() > 0) {
 					return new SubmissionInfo(team, problems[j].getId());
 				}
 			}

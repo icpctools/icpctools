@@ -55,6 +55,9 @@ public class ProblemSummary implements IProblemSummary {
 		if (result == null)
 			return;
 
+		if (result.getNumSubmissions() == 0)
+			return;
+
 		Status resultStatus = result.getStatus();
 		if (resultStatus == null || resultStatus == Status.UNATTEMPTED)
 			return;
@@ -62,7 +65,7 @@ public class ProblemSummary implements IProblemSummary {
 		if (resultStatus == Status.SUBMITTED) {
 			numPending++;
 			pendingTime = Math.max(pendingTime, result.getContestTime());
-		} else if (resultStatus == Status.SOLVED) {
+		} else if (result.isSolved()) {
 			numSolved++;
 			solvedTime = Math.max(solvedTime, result.getContestTime());
 		} else if (resultStatus == Status.FAILED) {

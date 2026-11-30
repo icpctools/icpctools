@@ -43,7 +43,7 @@ public class ContestUtil {
 		if (r.getNumSubmissions() == 0)
 			return false;
 
-		return (flashPending && (r.getStatus() == Status.SUBMITTED || isRecent(c, r.getContestTime())));
+		return (flashPending && (r.getNumPending() > 0 || isRecent(c, r.getContestTime())));
 	}
 
 	/**

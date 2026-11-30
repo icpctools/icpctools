@@ -331,8 +331,9 @@ public class TeamTileHelper {
 			if (!preRendering && !g.getClip().intersects(xx + (int) (w * i), y, w, h)) {
 				continue;
 			}
-			String hash = r.getNumSubmissions() + "-" + ContestUtil.getTime(r.getContestTime()) + " "
-					+ r.getStatus().name() + " " + (int) w;
+			String status = r.isSolved() ? "solved" : r.getNumPending() > 0 ? "pending" : "failed";
+			String hash = r.getNumSubmissions() + "-" + ContestUtil.getTime(r.getContestTime()) + " " + status + " "
+					+ (int) w;
 			if (r.isFirstToSolve()) {
 				hash += " FIRST";
 			}
@@ -359,7 +360,7 @@ public class TeamTileHelper {
 				activeProblemMeasure.startMeasure();
 				IProblem problem = problems[i];
 				int k = (int) ((timeMs * 45.0 / 1000.0) % (ICPCColors.COUNT2 * 2));
-				String backHash = r.getStatus().name() + " " + (int) w + " flash " + k;
+				String backHash = status + " " + (int) w + " flash " + k;
 				BufferedImage backImg = getCacheOrRender(backHash, problemImages, (int) w, h, (gg) -> {
 					paintRecentResultBackground(gg, k, r, problem, 0, 0, (int) w, h, arc);
 				});
@@ -445,7 +446,7 @@ public class TeamTileHelper {
 		if (k > (ICPCColors.COUNT2 - 1))
 			k = (ICPCColors.COUNT2 * 2 - 1) - k;
 
-		if (r.getStatus() == Status.SOLVED) {
+		if (r.isSolved()) {
 			if (r.isFirstToSolve()) {
 				c = ICPCColors.FIRST_TO_SOLVE3[k];
 			} else {
@@ -457,10 +458,11 @@ public class TeamTileHelper {
 					c = ICPCColors.SOLVED3[k];
 				}
 			}
-		} else if (r.getStatus() == Status.FAILED)
-			c = ICPCColors.FAILED3[k];
-		else if (r.getStatus() == Status.SUBMITTED)
+		} else if (r.getNumPending() > 0) {
 			c = ICPCColors.PENDING3[k];
+		} else if (r.getNumJudged() > 0) {
+			c = ICPCColors.FAILED3[k];
+		}
 
 		g.setColor(c);
 		g.fillRoundRect(x, y, w - 3, h - 1, arc, arc);
@@ -477,7 +479,7 @@ public class TeamTileHelper {
 				else
 					s = r.getNumSubmissions() + "\u200A-\u200A" + ContestUtil.getTime(r.getContestTime());
 			} else {
-				if (r.getStatus() == Status.SOLVED)
+				if (r.isSolved())
 					s = ContestUtil.formatScore(r.getScore());
 				else
 					s = r.getNumSubmissions() + "";
@@ -502,7 +504,7 @@ public class TeamTileHelper {
 	// TODO: remove the duplicate implementations
 	private void paintResult(Graphics2D g, IResult r, IProblem problem, int w, int h, int arc, FontMetrics fm) {
 		Color c = null;
-		if (r.getStatus() == Status.SOLVED) {
+		if (r.isSolved()) {
 			if (r.isFirstToSolve())
 				c = ICPCColors.FIRST_TO_SOLVE[5];
 			else {
@@ -514,10 +516,11 @@ public class TeamTileHelper {
 					c = ICPCColors.SOLVED[5];
 				}
 			}
-		} else if (r.getStatus() == Status.FAILED)
-			c = ICPCColors.FAILED[5];
-		else if (r.getStatus() == Status.SUBMITTED)
+		} else if (r.getNumPending() > 0) {
 			c = ICPCColors.PENDING[5];
+		} else if (r.getNumJudged() > 0) {
+			c = ICPCColors.FAILED[5];
+		}
 
 		g.setColor(c);
 		g.fillRoundRect(0, 0, w - 3, h - 1, arc, arc);
@@ -531,7 +534,7 @@ public class TeamTileHelper {
 				else
 					s = r.getNumSubmissions() + "\u200A-\u200A" + ContestUtil.getTime(r.getContestTime());
 			} else {
-				if (r.getStatus() == Status.SOLVED)
+				if (r.isSolved())
 					s = ContestUtil.formatScore(r.getScore()) + "\u200A-\u200A" + r.getNumSubmissions();
 				else
 					s = r.getNumSubmissions() + "";

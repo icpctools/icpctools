@@ -26,6 +26,13 @@ public interface IResult {
 	int getNumJudged();
 
 	/**
+	 * If this problem was solved.
+	 *
+	 * @return
+	 */
+	boolean isSolved();
+
+	/**
 	 * If this result was the first one to solve the problem.
 	 *
 	 * @return

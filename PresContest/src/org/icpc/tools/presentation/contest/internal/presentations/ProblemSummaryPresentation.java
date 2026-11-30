@@ -12,7 +12,6 @@ import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IResult;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.AbstractICPCPresentation;
 
 public class ProblemSummaryPresentation extends AbstractICPCPresentation {
@@ -100,11 +99,11 @@ public class ProblemSummaryPresentation extends AbstractICPCPresentation {
 
 						if (r.isFirstToSolve())
 							stats[3] = r.getContestTime();
-						if (r.getStatus() == Status.SOLVED) {
+						if (r.isSolved()) {
 							stats[1]++;
 							if (r.getNumJudged() > 1)
 								stats[2] += r.getNumJudged() - 1;
-						} else if (r.getStatus() == Status.FAILED)
+						} else if (r.getNumJudged() > 0)
 							stats[2] += r.getNumJudged();
 					}
 					probs[i].setStats(stats);

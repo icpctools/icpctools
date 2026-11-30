@@ -83,7 +83,7 @@ public class Scoreboard {
 			boolean first = true;
 			for (int pn = 0; pn < numProblems; pn++) {
 				IResult r = contest.getResult(team, pn);
-				if (r.getStatus() != Status.UNATTEMPTED) {
+				if (r.getNumSubmissions() > 0) {
 					if (first)
 						first = false;
 					else
@@ -93,7 +93,7 @@ public class Scoreboard {
 					pw.write("\n   {\"problem_id\":\"" + escape(p.getId()) + "\",");
 					pw.write("\"num_judged\":" + r.getNumJudged() + ",");
 					pw.write("\"num_pending\":" + r.getNumPending() + ",");
-					if (r.getStatus() == Status.SOLVED) {
+					if (r.isSolved()) {
 						if (ScoreboardType.PASS_FAIL.equals(scoreboardType)) {
 							pw.write("\"solved\":true");
 							if (r.isFirstToSolve())

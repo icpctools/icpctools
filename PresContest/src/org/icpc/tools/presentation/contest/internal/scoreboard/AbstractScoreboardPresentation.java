@@ -521,7 +521,7 @@ public abstract class AbstractScoreboardPresentation extends TitledPresentation 
 			}
 
 			IResult r = contest.getResult(team, curProblem);
-			if (r.getStatus() != Status.UNATTEMPTED) {
+			if (r.getNumSubmissions() > 0) {
 				// the team has a status other than null for the current problem; build a string
 				// to go in the round rectangle displaying the submission status
 				String s = "";
