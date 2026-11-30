@@ -631,6 +631,7 @@ public class Resolver {
 				Trace.trace(Trace.USER, "Generating awards");
 				AwardUtil.createDefaultAwards(cc);
 			}
+			AwardUtil.printAwards(cc);
 
 			ResolverLogic logic = new ResolverLogic(cc, show_info);
 
@@ -645,6 +646,7 @@ public class Resolver {
 				Trace.trace(Trace.USER, "Generating awards");
 				AwardUtil.createDefaultAwards(finalContest[con]);
 			}
+			AwardUtil.printAwards(finalContest[con]);
 
 			ResolverLogic logic = new ResolverLogic(finalContest[con], show_info);
 
