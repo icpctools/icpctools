@@ -14,7 +14,6 @@ import java.util.StringTokenizer;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.AbstractICPCPresentation;
 import org.icpc.tools.presentation.contest.internal.StatisticsGenerator;
 
@@ -220,16 +219,15 @@ public class LogScreenPresentation extends AbstractICPCPresentation {
 		}
 	}
 
-	public void handleRuns(ISubmission[] runs) {
+	public void handleRuns(ISubmission[] submissions) {
 		IContest contest = getContest();
-		for (ISubmission run : runs) {
-			ITeam team = contest.getTeamById(run.getTeamId());
-			Status status = contest.getStatus(run);
-			if (status == Status.SOLVED) {
-				String s = team.getActualDisplayName() + " solved Problem " + run.getProblemId();
+		for (ISubmission submission : submissions) {
+			ITeam team = contest.getTeamById(submission.getTeamId());
+			if (contest.isSolved(submission)) {
+				String s = team.getActualDisplayName() + " solved Problem " + submission.getProblemId();
 				append(s);
-			} else if (status == Status.SUBMITTED) {
-				String s = team.getActualDisplayName() + " submitted a run for Problem " + run.getProblemId();
+			} else if (!contest.isJudged(submission)) {
+				String s = team.getActualDisplayName() + " submitted a run for Problem " + submission.getProblemId();
 				append(s);
 			}
 		}

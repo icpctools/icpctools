@@ -133,7 +133,7 @@ public class TeamTileHelper {
 		if (submission != null) {
 			long age = timeMs - submission.getTime();
 			if (age > 0 && age < 30000) {
-				Status status = contest.getStatus(submission);
+				Status status = ContestUtil.getStatus(contest, submission);
 				Color c = ICPCColors.getStatusColor(status, age);
 				if (c != null) {
 					gg.setColor(c);

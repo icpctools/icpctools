@@ -116,7 +116,8 @@ public class ShadedRectangle {
 	public static void drawRoundRect(Graphics2D g, int x, int y, int w, int h, IContest contest, ISubmission submission,
 			long time, String s) {
 		boolean isFTS = contest.isFirstToSolve(submission);
-		Paint paint = getPaint(h, contest.getStatus(submission), ContestUtil.isRecent(contest, submission), isFTS, time);
+		Status st = ContestUtil.getStatus(contest, submission);
+		Paint paint = getPaint(h, st, ContestUtil.isRecent(contest, submission), isFTS, time);
 		Color outline = null;
 		if (isFTS)
 			outline = ICPCColors.SOLVED_COLOR;
