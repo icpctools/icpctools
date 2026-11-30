@@ -8,9 +8,9 @@ import java.util.Map;
 
 import org.icpc.tools.contest.Trace;
 import org.icpc.tools.contest.model.IContest;
+import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.internal.Contest;
-import org.icpc.tools.contest.model.internal.Recent;
 import org.icpc.tools.contest.model.resolver.SelectType;
 import org.icpc.tools.contest.model.resolver.SubmissionInfo;
 import org.icpc.tools.presentation.contest.internal.AbstractICPCPresentation;
@@ -123,9 +123,9 @@ public abstract class AbstractTileScoreboardPresentation extends AbstractICPCPre
 		for (int i = 0; i < teams.length; i++) {
 			targets[i] = 1.0;
 			ITeam team = teams[i];
-			Recent recent = ((Contest) contest).getRecent(team);
-			if (recent != null) {
-				long age = System.currentTimeMillis() - recent.time;
+			ISubmission submission = ((Contest) contest).getLastSubmission(team);
+			if (submission != null) {
+				long age = System.currentTimeMillis() - submission.getTime();
 				if (age > 0 && age < 30000) {
 					targets[i] = 1.1 - age * 0.1 / 30000.0;
 				}

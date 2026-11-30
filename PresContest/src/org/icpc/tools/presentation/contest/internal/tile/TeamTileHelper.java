@@ -22,11 +22,11 @@ import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IProblemSummary;
 import org.icpc.tools.contest.model.IResult;
 import org.icpc.tools.contest.model.IStanding;
+import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.contest.model.internal.Contest;
 import org.icpc.tools.contest.model.internal.FileReference;
-import org.icpc.tools.contest.model.internal.Recent;
 import org.icpc.tools.presentation.contest.internal.ICPCColors;
 import org.icpc.tools.presentation.contest.internal.ICPCFont;
 import org.icpc.tools.presentation.contest.internal.TextHelper;
@@ -129,11 +129,12 @@ public class TeamTileHelper {
 			gg.translate(x, y);
 
 		// paint recent change color
-		Recent recent = ((Contest) contest).getRecent(team);
-		if (recent != null) {
-			long age = timeMs - recent.time;
+		ISubmission submission = ((Contest) contest).getLastSubmission(team);
+		if (submission != null) {
+			long age = timeMs - submission.getTime();
 			if (age > 0 && age < 30000) {
-				Color c = ICPCColors.getStatusColor(recent.status, age);
+				Status status = contest.getStatus(submission);
+				Color c = ICPCColors.getStatusColor(status, age);
 				if (c != null) {
 					gg.setColor(c);
 					int arc = tileDim.width / 40;
