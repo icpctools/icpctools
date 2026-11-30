@@ -82,6 +82,7 @@ public class Resolver {
 	private boolean show_info;
 	private boolean judgeQueue;
 	private boolean test;
+	private boolean ignoreAwardValidation;
 	private boolean lightMode;
 	private int advanceLineRow;
 	private String displayName;
@@ -109,6 +110,8 @@ public class Resolver {
 		System.out.println("         Start the resolution using a judge queue. Must have at least one list award");
 		System.out.println("     --test");
 		System.out.println("         Test on an unfinished contest. Ignores (removes) all unjudged runs");
+		System.out.println("     --ignore-award-validation");
+		System.out.println("         Skip failing when loaded awards do not match final contest standings");
 		System.out.println("     --pause #");
 		System.out.println("         Start at the given pause #. Useful for testing/preview");
 		System.out.println();
@@ -440,6 +443,9 @@ public class Resolver {
 		} else if ("--test".equalsIgnoreCase(option)) {
 			ArgumentParser.expectNoOptions(option, options);
 			test = true;
+		} else if ("--ignore-award-validation".equalsIgnoreCase(option)) {
+			ArgumentParser.expectNoOptions(option, options);
+			ignoreAwardValidation = true;
 		} else if ("--light".equals(option)) {
 			lightMode = true;
 			return true;
@@ -535,6 +541,30 @@ public class Resolver {
 			}
 
 			validateContest(finalContest[con]);
+
+			List<String> awardErrors = AwardUtil.validateAwards(finalContest[con]);
+			if (!awardErrors.isEmpty()) {
+				byte level = ignoreAwardValidation ? Trace.WARNING : Trace.ERROR;
+				String banner = "======================================================================";
+				String header = ignoreAwardValidation
+						? "WARNING: AWARD VALIDATION FAILED (IGNORED)"
+						: "ERROR: AWARD VALIDATION FAILED";
+				Trace.trace(level, "");
+				Trace.trace(level, banner);
+				Trace.trace(level, header);
+				Trace.trace(level, banner);
+				for (String err : awardErrors)
+					Trace.trace(level, "  - " + err);
+				if (!ignoreAwardValidation) {
+					Trace.trace(level, "");
+					Trace.trace(level, "Use --ignore-award-validation to bypass award validation.");
+					Trace.trace(level, banner);
+					Trace.trace(level, "");
+					System.exit(1);
+				}
+				Trace.trace(level, banner);
+				Trace.trace(level, "");
+			}
 
 			if (isPresenter) {
 				try {
