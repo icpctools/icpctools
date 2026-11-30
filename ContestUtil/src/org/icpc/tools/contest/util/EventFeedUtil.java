@@ -32,7 +32,6 @@ import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.Scoreboard;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.contest.model.feed.ContestSource;
 import org.icpc.tools.contest.model.feed.DiskContestSource;
 import org.icpc.tools.contest.model.feed.HTTPSSecurity;
@@ -389,15 +388,17 @@ public class EventFeedUtil {
 		for (int i = 0; i < contest.getNumProblems(); i++) {
 			IProblem p = contest.getProblems()[i];
 			IResult r = contest.getResult(team, i);
-			String s = "   " + p.getLabel() + ": " + r.getStatus();
-			if (r.getStatus() != Status.UNATTEMPTED) {
+			String s = "   " + p.getLabel();
+			if (r.getNumSubmissions() > 0) {
 				s += " (submissions: " + r.getNumSubmissions();
-				if (r.getStatus() == Status.SOLVED) {
+				if (r.isSolved()) {
 					s += ", time: " + ContestUtil.getTime(r.getContestTime());
 					if (r.getPenaltyTime() > 0)
 						s += ", penalty: " + ContestUtil.getTime(r.getPenaltyTime());
-					s += ")";
+				} else if (r.getNumPending() > 0) {
+					s += ", pending: " + r.getNumPending();
 				}
+				s += ")";
 			}
 			Trace.trace(Trace.USER, s);
 		}

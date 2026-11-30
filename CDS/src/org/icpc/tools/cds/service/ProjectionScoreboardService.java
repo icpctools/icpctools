@@ -9,7 +9,6 @@ import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IResult;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.contest.model.feed.JSONEncoder;
 import org.icpc.tools.contest.model.feed.RelativeTime;
 import org.icpc.tools.contest.model.feed.Timestamp;
@@ -77,7 +76,7 @@ public class ProjectionScoreboardService {
 			boolean first = true;
 			for (int pn = 0; pn < numProblems; pn++) {
 				IResult r = contest.getResult(team, pn);
-				if (r.getStatus() != Status.UNATTEMPTED) {
+				if (r.getNumSubmissions() > 0) {
 					if (first)
 						first = false;
 					else
@@ -88,7 +87,7 @@ public class ProjectionScoreboardService {
 					pw.write("\"num_judged\":" + r.getNumJudged() + ",");
 					pw.write("\"num_pending\":" + r.getNumPending() + ",");
 					pw.write("\"solved\":");
-					if (r.getStatus() == Status.SOLVED) {
+					if (r.isSolved()) {
 						pw.write("true,");
 						pw.write("\"time\":" + ContestUtil.getTime(r.getContestTime()));
 						if (r.isFirstToSolve())

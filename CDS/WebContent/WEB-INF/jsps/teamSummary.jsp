@@ -111,10 +111,10 @@
                                 String time = ContestUtil.getTime(r.getContestTime()); %>
 
                                 <td <% if (r.isFirstToSolve()) { %> class="text-right bg-success"
-                                    <% } else if (r.getStatus() == Status.SOLVED) { %> class="text-right table-success"
-                                    <% } else if (r.getStatus() == Status.FAILED) { %> class="text-right table-danger"
-                                    <% } else if (r.getStatus() == Status.SUBMITTED) { %>
-                                    class="text-right table-warning" <% } %>>
+                                    <% } else if (r.isSolved()) { %> class="text-right table-success"
+                                    <% } else if (r.getNumPending() > 0) { %> class="text-right table-warning"
+                                    <% } else if (r.getNumSubmissions() > 0) { %> class="text-right table-danger"
+                                    <% } %>>
                                     <% if (r.getNumSubmissions() > 0) { %><%= r.getNumSubmissions() + " / " + time %><% } %>
                                 </td>
                                 <% } %>

@@ -423,6 +423,11 @@ public class FirstSolutionPresentation extends AbstractScoreboardPresentation {
 			public Status getStatus() {
 				return Status.SOLVED;
 			}
+
+			@Override
+			public boolean isSolved() {
+				return true;
+			}
 		};
 
 		s = fs.time + "";

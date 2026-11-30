@@ -44,7 +44,6 @@ import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.ITeamResult;
 import org.icpc.tools.contest.model.RemovedInterval;
-import org.icpc.tools.contest.model.Status;
 
 public class Contest implements IContest {
 	private static final Collator collator = Collator.getInstance(Locale.US);
@@ -1137,14 +1136,14 @@ public class Contest implements IContest {
 				double score = 0;
 				for (int j = 0; j < numProblems; j++) {
 					penalty += tempProblemData[i][j].getPenaltyTime();
-					if (tempProblemData[i][j].getStatus() == Status.SOLVED) {
+					if (tempProblemData[i][j].isSolved()) {
 						long time = tempProblemData[i][j].getContestTime();
 						penalty += time;
 						numSolved++;
 						score += tempProblemData[i][j].getScore();
 						if (time > lastSolution)
 							lastSolution = time;
-					} else if (tempProblemData[i][j].getStatus() == Status.SUBMITTED) {
+					} else if (tempProblemData[i][j].getNumSubmissions() > 0) {
 						// For scoring contests any problem that has a score should influence the
 						// total score and the time of last submission
 						double scoreForThisProblem = tempProblemData[i][j].getScore();
@@ -1551,7 +1550,7 @@ public class Contest implements IContest {
 		return jt.isSolved();
 	}
 
-	public int getSubmissionIndex(String submissionId) {
+	private int getSubmissionIndex(String submissionId) {
 		return data.getIndexById(submissionId, ContestType.SUBMISSION);
 	}
 

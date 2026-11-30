@@ -13,7 +13,6 @@ import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IResult;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 
 public class StatisticsGenerator {
 	private Statistic[] stats = new Statistic[0];
@@ -74,7 +73,7 @@ public class StatisticsGenerator {
 			for (int j = 0; j < numProblems; j++) {
 				IResult r = contest.getResult(team, j);
 				totalSubmissions += r.getNumSubmissions();
-				if (r.getStatus() == Status.SOLVED) {
+				if (r.isSolved()) {
 					totalSolved++;
 					b = true;
 					totalProblemSolved[j]++;
