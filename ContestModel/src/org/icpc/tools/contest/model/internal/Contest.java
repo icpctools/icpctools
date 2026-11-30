@@ -81,7 +81,7 @@ public class Contest implements IContest {
 	private int[] order;
 	private ITeam[] orderedTeams;
 	private String[] fts;
-	private Recent[] recentActivity;
+	private ISubmission[] lastSubmissions;
 	private IJudgement[] submissionJudgements;
 	private IJudgementType[] submissionJudgementTypes;
 	private long lastEventTime;
@@ -305,7 +305,7 @@ public class Contest implements IContest {
 			standings = null;
 			submissionJudgements = null;
 			submissionJudgementTypes = null;
-			recentActivity = null;
+			lastSubmissions = null;
 			fts = null;
 		} else if (type == ContestType.CONTEST) {
 			info = (Info) obj;
@@ -322,7 +322,7 @@ public class Contest implements IContest {
 			standings = null;
 			submissionJudgements = null;
 			submissionJudgementTypes = null;
-			recentActivity = null;
+			lastSubmissions = null;
 			fts = null;
 		} else if (type == ContestType.LANGUAGE) {
 			languages = null;
@@ -354,7 +354,7 @@ public class Contest implements IContest {
 					submissionJudgementTypes = null;
 				}
 			}
-			recentActivity = null;
+			lastSubmissions = null;
 			fts = null;
 		} else if (type == ContestType.JUDGEMENT) {
 			judgements = null;
@@ -381,7 +381,7 @@ public class Contest implements IContest {
 					submissionJudgementTypes = null;
 				}
 			}
-			recentActivity = null;
+			lastSubmissions = null;
 			fts = null;
 		} else if (type == ContestType.TEAM) {
 			teams = null;
@@ -394,7 +394,7 @@ public class Contest implements IContest {
 			standings = null;
 			submissionJudgements = null;
 			submissionJudgementTypes = null;
-			recentActivity = null;
+			lastSubmissions = null;
 			fts = null;
 		} else if (type == ContestType.PERSON) {
 			persons = null;
@@ -1240,34 +1240,35 @@ public class Contest implements IContest {
 		}
 	}
 
-	public Recent getRecent(ITeam team) {
+	public ISubmission getLastSubmission(ITeam team) {
 		int teamIndex = getTeamIndex(team.getId());
 
-		Recent[] tempRecent = recentActivity;
-		if (tempRecent != null)
-			return tempRecent[teamIndex];
+		ISubmission[] tempLast = lastSubmissions;
+		if (tempLast != null)
+			return tempLast[teamIndex];
 
 		synchronized (data) {
-			tempRecent = recentActivity;
-			if (tempRecent != null)
-				return tempRecent[teamIndex];
+			tempLast = lastSubmissions;
+			if (tempLast != null)
+				return tempLast[teamIndex];
 
 			int numTeams = getNumTeams();
 			// This will initialize submissions as side-effect.
 			getSubmissions();
-			tempRecent = new Recent[numTeams];
+			tempLast = new ISubmission[numTeams];
 			for (int i = submissions.length - 1; i >= 0; i--) {
 				ISubmission s = submissions[i];
-				int teamInd = getTeamIndex(s.getId());
+				int teamInd = getTeamIndex(s.getTeamId());
 				if (teamInd >= 0) {
-					if (tempRecent[teamInd] == null) {
-						tempRecent[teamInd] = new Recent(s.getTime(), getStatus(s));
+					if (tempLast[teamInd] == null
+							|| (tempLast[teamInd] != null && tempLast[teamInd].getTime() < s.getTime())) {
+						tempLast[teamInd] = s;
 					}
 				}
 			}
 
-			recentActivity = tempRecent;
-			return recentActivity[teamIndex];
+			lastSubmissions = tempLast;
+			return lastSubmissions[teamIndex];
 		}
 	}
 
