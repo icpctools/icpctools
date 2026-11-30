@@ -59,6 +59,22 @@ public class ContestUtil {
 	}
 
 	/**
+	 * Returns the Status of a submission.
+	 */
+	public static Status getStatus(IContest c, ISubmission s) {
+		if (s == null) {
+			return null;
+		}
+
+		if (c.isSolved(s)) {
+			return Status.SOLVED;
+		} else if (c.isJudged(s)) {
+			return Status.FAILED;
+		}
+		return Status.SUBMITTED;
+	}
+
+	/**
 	 * Returns true if r1 is less than r2
 	 *
 	 * @param r1

@@ -1544,45 +1544,15 @@ public class Contest implements IContest {
 		if (submission == null)
 			return false;
 
-		if (getStatus(submission) != Status.SOLVED)
-			return false;
-
-		if (getScoreboardType() == ScoreboardType.PASS_FAIL)
-			return true;
-
-		// For scoring contests, a problem is only solved if it has the max score
 		IJudgementType jt = getJudgementType(submission);
-		if (jt == null || !jt.isSolved())
+		if (jt == null)
 			return false;
 
-		IJudgement j = getJudgement(submission);
-		if (j == null || j.getScore() == null)
-			return false;
-
-		IProblem p = getProblemById(submission.getProblemId());
-		if (p == null || p.getMaxScore() == null)
-			return false;
-
-		return j.getScore().equals(p.getMaxScore());
+		return jt.isSolved();
 	}
 
 	public int getSubmissionIndex(String submissionId) {
 		return data.getIndexById(submissionId, ContestType.SUBMISSION);
-	}
-
-	@Override
-	public Status getStatus(ISubmission submission) {
-		if (submission == null)
-			return null;
-
-		IJudgementType jt = getJudgementType(submission);
-		if (jt == null)
-			return Status.SUBMITTED;
-
-		if (jt.isSolved())
-			return Status.SOLVED;
-
-		return Status.FAILED;
 	}
 
 	/**
@@ -1974,8 +1944,7 @@ public class Contest implements IContest {
 		List<IContestObject> remove = new ArrayList<>();
 
 		for (ISubmission s : getSubmissions()) {
-			Status st = getStatus(s);
-			if (st == Status.SUBMITTED)
+			if (!isJudged(s))
 				removeSubmission(remove, s);
 		}
 

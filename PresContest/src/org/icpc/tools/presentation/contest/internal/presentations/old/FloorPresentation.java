@@ -77,7 +77,7 @@ public class FloorPresentation extends AbstractICPCPresentation {
 
 				if (lastRun != null) {
 					if (ContestUtil.isRecent(contest, lastRun)) {
-						Status status = contest.getStatus(lastRun);
+						Status status = ContestUtil.getStatus(contest, lastRun);
 						return ICPCColors.getStatusColor(status, getTimeMs() * 16 + teamId.hashCode() * 9);
 					}
 				}
