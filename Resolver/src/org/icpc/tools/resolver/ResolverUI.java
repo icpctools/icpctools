@@ -671,7 +671,7 @@ public class ResolverUI {
 						scoreboardPresentation.setScrollToRow(0);
 					else {
 						scoreboardPresentation
-								.setScrollToRow(contest.getOrderedTeams().length - scoreboardPresentation.getNumRows() + 2);
+								.setScrollToRow(contest.getStandings().length - scoreboardPresentation.getNumRows() + 2);
 					}
 				}
 

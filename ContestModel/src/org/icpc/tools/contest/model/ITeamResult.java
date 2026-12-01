@@ -5,6 +5,13 @@ package org.icpc.tools.contest.model;
  */
 public interface ITeamResult {
 	/**
+	 * Return the team.
+	 *
+	 * @return the team
+	 */
+	ITeam getTeam();
+
+	/**
 	 * Return the number of problems that this team has solved.
 	 *
 	 * @return the number of problems solved

@@ -7,10 +7,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
 
-import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IStanding;
-import org.icpc.tools.contest.model.ITeam;
 
 public class Ranking {
 	private static Comparator<String> nameComparator;
@@ -32,23 +30,19 @@ public class Ranking {
 		nameComparator = Comparator.nullsLast(collator);
 	}
 
-	protected static void rankIt(IContest contest, ITeam[] teams, IStanding[] standings, int[] order) {
-		sort(contest, teams, standings, order);
-		rank(contest, standings, teams, order);
+	protected static IStanding[] rankIt(ScoreboardType scoreboardType, IStanding[] standings) {
+		sort(scoreboardType, standings);
+		rank(scoreboardType, standings);
+
+		return standings;
 	}
 
 	/**
 	 * Sort the teams based on their current standing.
 	 */
-	private static void sort(IContest contest, ITeam[] teams, IStanding[] standings, int[] order) {
-		Integer[] sortedOrder = new Integer[order.length];
-		for (int i = 0; i < order.length; i++)
-			sortedOrder[i] = order[i];
-
-		boolean passFail = contest.getScoreboardType() == ScoreboardType.PASS_FAIL;
-		Arrays.sort(sortedOrder, (i, j) -> {
-			IStanding si = standings[i];
-			IStanding sj = standings[j];
+	private static void sort(ScoreboardType scoreboardType, IStanding[] standings) {
+		boolean passFail = scoreboardType == ScoreboardType.PASS_FAIL;
+		Arrays.sort(standings, (si, sj) -> {
 			int comparison;
 			if (passFail) {
 				comparison = Integer.compare(sj.getNumSolved(), si.getNumSolved());
@@ -72,25 +66,23 @@ public class Ranking {
 			comparison = Long.compare(si.getLastSolutionTime(), sj.getLastSolutionTime());
 			if (comparison != 0)
 				return comparison;
-			return nameComparator.compare(teams[i].getActualDisplayName(), teams[j].getActualDisplayName());
-		});
 
-		for (int i = 0; i < order.length; i++)
-			order[i] = sortedOrder[i];
+			return nameComparator.compare(si.getTeam().getActualDisplayName(), sj.getTeam().getActualDisplayName());
+		});
 	}
 
 	/**
 	 * Rank all teams using ICPC rules.
 	 */
-	private static void rank(IContest contest, IStanding[] standings, ITeam[] teams, int[] order) {
-		int numTeams = order.length;
+	private static void rank(ScoreboardType scoreboardType, IStanding[] standings) {
+		int numTeams = standings.length;
 		if (numTeams == 0)
 			return;
 
-		if (contest.getScoreboardType() == ScoreboardType.SCORE) {
+		if (scoreboardType == ScoreboardType.SCORE) {
 			IStanding lastStanding = null;
 			for (int i = 0; i < numTeams; i++) {
-				Standing standing = (Standing) standings[order[i]];
+				Standing standing = (Standing) standings[i];
 				if (lastStanding != null && standing.getScore() == lastStanding.getScore()
 						&& standing.getLastSolutionTime() == lastStanding.getLastSolutionTime()) {
 					standing.setRank(lastStanding.getRank());
@@ -104,12 +96,12 @@ public class Ranking {
 		}
 
 		int n = 0;
-		IStanding standingN = standings[order[n]];
+		IStanding standingN = standings[n];
 		while (n < numTeams) {
 			int next = n + 1;
 			IStanding standingNext = null;
 			if (next < numTeams)
-				standingNext = standings[order[next]];
+				standingNext = standings[next];
 
 			// find a group
 			// round last solution time to minutes for ICPC rules?
@@ -118,19 +110,18 @@ public class Ranking {
 					&& standingN.getLastSolutionTime() == standingNext.getLastSolutionTime()))) {
 				next++;
 				if (next < numTeams)
-					standingNext = standings[order[next]];
+					standingNext = standings[next];
 			}
 
 			for (int i = n; i < next; i++) {
-				Standing standingI = (Standing) standings[order[i]];
+				Standing standingI = (Standing) standings[i];
 				standingI.setRank(n + 1);
 			}
 
 			n = next;
 
 			if (n < numTeams)
-				standingN = standings[order[n]];
+				standingN = standings[n];
 		}
 	}
-
 }

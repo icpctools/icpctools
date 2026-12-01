@@ -76,8 +76,7 @@ public class Contest implements IContest {
 	private Result[][] problemData;
 	private TeamResult[] teamResults;
 	private ProblemSummary[] resultSummary;
-	private Standing[] standings;
-	private int[] order;
+	private IStanding[] standings;
 	private ITeam[] orderedTeams;
 	private String[] fts;
 	private ISubmission[] lastSubmissions;
@@ -296,7 +295,6 @@ public class Contest implements IContest {
 			commentary = null;
 			accounts = null;
 
-			order = null;
 			orderedTeams = null;
 			problemData = null;
 			teamResults = null;
@@ -313,7 +311,6 @@ public class Contest implements IContest {
 		} else if (type == ContestType.PROBLEM) {
 			problems = null;
 
-			order = null;
 			orderedTeams = null;
 			problemData = null;
 			teamResults = null;
@@ -334,7 +331,6 @@ public class Contest implements IContest {
 		} else if (type == ContestType.SUBMISSION) {
 			submissions = null;
 
-			order = null;
 			orderedTeams = null;
 			problemData = null;
 			teamResults = null;
@@ -358,7 +354,6 @@ public class Contest implements IContest {
 		} else if (type == ContestType.JUDGEMENT) {
 			judgements = null;
 
-			order = null;
 			orderedTeams = null;
 			problemData = null;
 			teamResults = null;
@@ -385,7 +380,6 @@ public class Contest implements IContest {
 		} else if (type == ContestType.TEAM) {
 			teams = null;
 
-			order = null;
 			orderedTeams = null;
 			problemData = null;
 			teamResults = null;
@@ -1025,13 +1019,6 @@ public class Contest implements IContest {
 		return resolveSelection;
 	}
 
-	protected IResult getResult(ITeam team, IProblem problem) {
-		int teamIndex = getTeamIndex(team.getId());
-		int problemIndex = getProblemIndex(problem.getId());
-
-		return getResult(teamIndex, problemIndex);
-	}
-
 	@Override
 	public IResult getResult(ITeam team, int problemIndex) {
 		int teamIndex = getTeamIndex(team.getId());
@@ -1161,7 +1148,7 @@ public class Contest implements IContest {
 					}
 				}
 
-				tempTeamResults[i] = new TeamResult(numSolved, penalty, score, lastSolution);
+				tempTeamResults[i] = new TeamResult(teams[i], numSolved, penalty, score, lastSolution);
 			}
 
 			// calculate problem summaries
@@ -1192,29 +1179,23 @@ public class Contest implements IContest {
 			}
 
 			int numTeams = getNumTeams();
-			Standing[] tempStandings = new Standing[numTeams];
-			for (int i = 0; i < numTeams; i++) {
-				tempStandings[i] = new Standing(teamResults[i]);
-			}
-
-			int[] tempOrder = new int[numTeams];
 			int visibleTeams = 0;
 			for (int i = 0; i < numTeams; i++) {
 				if (!isTeamHidden(teams[i]))
-					tempOrder[visibleTeams++] = i;
+					visibleTeams++;
 			}
 
-			// remove hidden teams
-			if (visibleTeams != numTeams) {
-				int[] tempOrder2 = new int[visibleTeams];
-				System.arraycopy(tempOrder, 0, tempOrder2, 0, visibleTeams);
-				tempOrder = tempOrder2;
+			Standing[] tempStandings = new Standing[visibleTeams];
+			int j = 0;
+			for (int i = 0; i < numTeams; i++) {
+				if (!isTeamHidden(teams[i])) {
+					tempStandings[j++] = new Standing(teamResults[i]);
+				}
 			}
 
-			Ranking.rankIt(this, teams, tempStandings, tempOrder);
+			Ranking.rankIt(getScoreboardType(), tempStandings);
 
 			standings = tempStandings;
-			order = tempOrder;
 		}
 	}
 
@@ -1227,21 +1208,6 @@ public class Contest implements IContest {
 			return true;
 
 		return false;
-	}
-
-	public int[] getOrder() {
-		int[] tempOrder = order;
-		if (tempOrder != null)
-			return tempOrder;
-
-		synchronized (data) {
-			if (order != null)
-				return order;
-
-			calculateStandings();
-
-			return order;
-		}
 	}
 
 	public ISubmission getLastSubmission(ITeam team) {
@@ -1276,21 +1242,18 @@ public class Contest implements IContest {
 		}
 	}
 
-	/**
-	 * Returns the rank order of the team.
-	 */
 	@Override
 	public int getOrderOf(ITeam team) {
 		if (team == null)
 			return -1;
 
-		int[] tempOrder = getOrder();
-		int index = getTeamIndex(team.getId());
-		for (int i = 0; i < tempOrder.length; i++) {
-			if (tempOrder[i] == index) {
+		IStanding[] tempStandings = getStandings();
+		for (int i = 0; i < tempStandings.length; i++) {
+			if (tempStandings[i].getTeam().getId().equals(team.getId())) {
 				return i;
 			}
 		}
+
 		return -1;
 	}
 
@@ -1362,29 +1325,40 @@ public class Contest implements IContest {
 	}
 
 	@Override
+	public IStanding[] getStandings() {
+		IStanding[] tempStandings = standings;
+		if (tempStandings != null)
+			return tempStandings;
+
+		synchronized (data) {
+			if (standings != null)
+				return standings;
+
+			calculateStandings();
+
+			return standings;
+		}
+	}
+
+	@Override
 	public IStanding getStanding(ITeam team) {
 		if (team == null)
 			return null;
 
-		return getStanding(getTeamIndex(team.getId()));
-	}
-
-	public IStanding getStanding(int teamIndex) {
-		if (teamIndex < 0)
-			return null;
-
-		Standing[] tempStandings = standings;
-		if (tempStandings != null)
-			return tempStandings[teamIndex];
-
-		synchronized (data) {
-			if (standings != null)
-				return standings[teamIndex];
-
-			calculateStandings();
-
-			return standings[teamIndex];
+		IStanding[] tempStandings = getStandings();
+		for (int i = 0; i < tempStandings.length; i++) {
+			if (tempStandings[i].getTeam().getId().equals(team.getId())) {
+				return tempStandings[i];
+			}
 		}
+
+		// team is not ranked (likely hidden). Maintain previous behaviour of an empty standings
+		// if it is a known team
+		ITeamResult tr = getTeamResult(team);
+		if (tr == null) {
+			return null;
+		}
+		return new Standing(tr);
 	}
 
 	/**
@@ -1447,16 +1421,7 @@ public class Contest implements IContest {
 			if (orderedTeams != null)
 				return orderedTeams;
 
-			ITeam[] tempTeams = getTeams();
-			int[] tempOrder = getOrder();
-
-			int size = tempOrder.length;
-			ITeam[] tempTeams2 = new ITeam[size];
-			for (int i = 0; i < size; i++) {
-				tempTeams2[i] = tempTeams[tempOrder[i]];
-			}
-
-			orderedTeams = tempTeams2;
+			orderedTeams = Arrays.stream(getStandings()).map(s -> s.getTeam()).toArray(ITeam[]::new);
 			return orderedTeams;
 		}
 	}
@@ -1825,10 +1790,6 @@ public class Contest implements IContest {
 		if (errors.isEmpty())
 			return null;
 		return errors;
-	}
-
-	public void list() {
-		data.listByType();
 	}
 
 	private void removeSubmission(List<IContestObject> remove, ISubmission s) {

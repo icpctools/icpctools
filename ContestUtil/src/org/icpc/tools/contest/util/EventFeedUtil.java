@@ -246,14 +246,14 @@ public class EventFeedUtil {
 		Trace.trace(Trace.USER, "Teams: " + contest.getNumTeams());
 		Trace.trace(Trace.USER, "Submissions: " + contest.getNumSubmissions());
 
-		ITeam[] teams = contest.getOrderedTeams();
-		int num = Math.min(10, teams.length);
+		IStanding[] standings = contest.getStandings();
+		int num = Math.min(10, standings.length);
 		if (num > 1) {
 			Trace.trace(Trace.USER, "");
 			Trace.trace(Trace.USER, "Top teams:");
 
 			for (int i = 0; i < num; i++) {
-				ITeam team = teams[i];
+				ITeam team = standings[i].getTeam();
 				IStanding standing = contest.getStanding(team);
 				Trace.trace(Trace.USER, "  " + standing.getRank() + " " + standing.getNumSolved() + " "
 						+ ContestUtil.getTime(standing.getTime()));

@@ -83,10 +83,12 @@ public class AwardUtil {
 		int count = 0;
 		int lastRank = -1;
 		List<String> teamIds = new ArrayList<>();
-		for (ITeam team : contest.getOrderedTeams()) {
-			if (contest.getStanding(team).getNumSolved() == 0)
+		IStanding[] standings = contest.getStandings();
+		for (IStanding st : standings) {
+			if (st.getNumSolved() == 0)
 				break;
 
+			ITeam team = st.getTeam();
 			String[] groupIds = team.getGroupIds();
 			boolean teamInGroup = false;
 			for (String groupId : groupIds)
@@ -96,7 +98,7 @@ public class AwardUtil {
 				}
 
 			if (teamInGroup) {
-				int rank = contest.getStanding(team).getRank();
+				int rank = st.getRank();
 				if (count <= numPerGroup && rank == lastRank) {
 					teamIds.add(team.getId());
 				} else if (count < numPerGroup) {
@@ -304,7 +306,9 @@ public class AwardUtil {
 
 		List<String> teamIds = new ArrayList<>();
 
-		for (ITeam team : contest.getOrderedTeams()) {
+		IStanding[] standings = contest.getStandings();
+		for (IStanding st : standings) {
+			ITeam team = st.getTeam();
 			String[] groupIds = team.getGroupIds();
 			if (groupIds != null) {
 				for (String groupId : groupIds) {
@@ -321,24 +325,24 @@ public class AwardUtil {
 
 	public static void createFirstPlaceAward(Contest contest, String citation) {
 		// construct an award for the champion (winner)
-		ITeam[] teams = contest.getOrderedTeams();
-		if (teams.length == 0)
+		IStanding[] standings = contest.getStandings();
+		if (standings.length == 0)
 			return;
 
-		ITeam team = teams[0];
+		ITeam team = standings[0].getTeam();
 		contest.add(new Award(IAward.WINNER, team.getId(), citation));
 	}
 
 	public static void createWinnerAward(Contest contest, IAward template) {
-		ITeam[] teams = contest.getOrderedTeams();
-		if (teams.length == 0)
+		IStanding[] standings = contest.getStandings();
+		if (standings.length == 0)
 			return;
 
 		String citation = template.getCitation();
 		if (citation == null)
 			citation = Messages.getString("awardChampion");
 
-		contest.add(new Award(IAward.WINNER, teams[0].getId(), citation, template.getDisplayMode()));
+		contest.add(new Award(IAward.WINNER, standings[0].getTeam().getId(), citation, template.getDisplayMode()));
 	}
 
 	public static void createRankAwards(Contest contest, int num) {
@@ -362,15 +366,14 @@ public class AwardUtil {
 
 		DisplayMode mode = template.getDisplayMode();
 
-		ITeam[] teams = contest.getOrderedTeams();
-		if (teams.length == 0)
+		IStanding[] standings = contest.getStandings();
+		if (standings.length == 0)
 			return;
-		int n = Math.min(numTeams, teams.length);
+		int n = Math.min(numTeams, standings.length);
 
 		for (int i = 0; i < n; i++) {
-			ITeam team = teams[i];
-			String[] teamIds = new String[] { team.getId() };
-			IStanding standing = contest.getStanding(team);
+			IStanding standing = standings[i];
+			String[] teamIds = new String[] { standing.getTeam().getId() };
 			try {
 				contest.add(new Award(IAward.RANK, (i + 1) + "", teamIds,
 						Messages.getString("awardPlace").replace("{0}", getPlaceString(standing.getRank())), mode));
@@ -396,27 +399,27 @@ public class AwardUtil {
 	}
 
 	public static void createMedalAwards(Contest contest, int numGold, int numSilver, int numBronze) {
-		ITeam[] teams = contest.getOrderedTeams();
-		if (teams.length == 0)
+		IStanding[] standings = contest.getStandings();
+		if (standings.length == 0)
 			return;
 
 		int numGold2 = numGold;
 		int numSilver2 = numSilver;
 		int numBronze2 = numBronze;
 
-		if (numGold2 > teams.length)
-			numGold2 = teams.length;
-		if (numGold2 + numSilver2 > teams.length)
-			numSilver2 = teams.length - numGold2;
-		if (numGold2 + numSilver2 + numBronze2 > teams.length)
-			numBronze2 = teams.length - numGold2 - numSilver2;
+		if (numGold2 > standings.length)
+			numGold2 = standings.length;
+		if (numGold2 + numSilver2 > standings.length)
+			numSilver2 = standings.length - numGold2;
+		if (numGold2 + numSilver2 + numBronze2 > standings.length)
+			numBronze2 = standings.length - numGold2 - numSilver2;
 
 		int nextAwardNum = 0;
 		if (numGold2 > 0) {
 			String[] teamIds = new String[numGold2];
 			int count = 0;
-			while (nextAwardNum < numGold2 && nextAwardNum < teams.length)
-				teamIds[count++] = teams[nextAwardNum++].getId();
+			while (nextAwardNum < numGold2 && nextAwardNum < standings.length)
+				teamIds[count++] = standings[nextAwardNum++].getTeam().getId();
 			contest.add(new Award(IAward.MEDAL, "gold", teamIds, Messages.getString("awardMedalGold")));
 		}
 
@@ -424,8 +427,8 @@ public class AwardUtil {
 		if (numSilver2 > 0) {
 			String[] teamIds = new String[numSilver2];
 			int count = 0;
-			while (nextAwardNum < numGold2 + numSilver2 && nextAwardNum < teams.length)
-				teamIds[count++] = teams[nextAwardNum++].getId();
+			while (nextAwardNum < numGold2 + numSilver2 && nextAwardNum < standings.length)
+				teamIds[count++] = standings[nextAwardNum++].getTeam().getId();
 			contest.add(new Award(IAward.MEDAL, "silver", teamIds, Messages.getString("awardMedalSilver")));
 		}
 
@@ -433,13 +436,13 @@ public class AwardUtil {
 		if (numBronze2 > 0) {
 			String[] teamIds = new String[numBronze2];
 			int count = 0;
-			while (nextAwardNum < numGold2 + numSilver2 + numBronze2 && nextAwardNum < teams.length)
-				teamIds[count++] = teams[nextAwardNum++].getId();
+			while (nextAwardNum < numGold2 + numSilver2 + numBronze2 && nextAwardNum < standings.length)
+				teamIds[count++] = standings[nextAwardNum++].getTeam().getId();
 			contest.add(new Award(IAward.MEDAL, "bronze", teamIds, Messages.getString("awardMedalBronze")));
 		}
 	}
 
-	private static int assignMedal(IAward award, int firstTeamIndex, ITeam[] teams, String citation) {
+	private static int assignMedal(IAward award, int firstTeamIndex, IStanding[] standings, String citation) {
 		if (award == null)
 			return firstTeamIndex;
 
@@ -455,14 +458,14 @@ public class AwardUtil {
 					"Could not parse medal parameter: " + award.getParameters().get("numTeams"));
 		}
 
-		numTeams = Math.min(numTeams, teams.length - firstTeamIndex);
+		numTeams = Math.min(numTeams, standings.length - firstTeamIndex);
 		if (numTeams == 0)
 			return firstTeamIndex;
 
 		int count = 0;
 		String[] teamIds = new String[numTeams];
 		while (count < numTeams) {
-			teamIds[count] = teams[firstTeamIndex + count].getId();
+			teamIds[count] = standings[firstTeamIndex + count].getTeam().getId();
 			count++;
 		}
 		((Award) award).setTeamIds(teamIds);
@@ -475,8 +478,8 @@ public class AwardUtil {
 
 	public static void createMedalAwards(Contest contest, List<IAward> goldList, List<IAward> silverList,
 			List<IAward> bronzeList) {
-		ITeam[] teams = contest.getOrderedTeams();
-		if (teams.length == 0)
+		IStanding[] standings = contest.getStandings();
+		if (standings.length == 0)
 			return;
 
 		int maxCount = Math.max(Math.max(goldList.size(), silverList.size()), bronzeList.size());
@@ -494,9 +497,9 @@ public class AwardUtil {
 				bronze = bronzeList.get(i);
 			}
 			int nextTeam = 0;
-			nextTeam = assignMedal(gold, nextTeam, teams, Messages.getString("awardMedalGold"));
-			nextTeam = assignMedal(silver, nextTeam, teams, Messages.getString("awardMedalSilver"));
-			assignMedal(bronze, nextTeam, teams, Messages.getString("awardMedalBronze"));
+			nextTeam = assignMedal(gold, nextTeam, standings, Messages.getString("awardMedalGold"));
+			nextTeam = assignMedal(silver, nextTeam, standings, Messages.getString("awardMedalSilver"));
+			assignMedal(bronze, nextTeam, standings, Messages.getString("awardMedalBronze"));
 			// Add them in reverse order, so we can display them in the correct order in the resolver
 			contest.add(bronze);
 			contest.add(silver);
@@ -549,17 +552,17 @@ public class AwardUtil {
 		if (!template.hasDisplayMode())
 			mode = IAward.DisplayMode.LIST;
 
-		ITeam[] teams = contest.getOrderedTeams();
-		if (teams.length == 0)
+		IStanding[] standings = contest.getStandings();
+		if (standings.length == 0)
 			return;
 
-		int n = teams.length;
+		int n = standings.length;
 		if (percent < 100)
-			n = percent * teams.length / 100;
+			n = percent * standings.length / 100;
 
 		String[] teamIds = new String[n];
 		for (int i = 0; i < n; i++)
-			teamIds[i] = teams[i].getId();
+			teamIds[i] = standings[i].getTeam().getId();
 
 		String citation = template.getCitation();
 		if (citation == null || citation.trim().length() < 1)
@@ -579,8 +582,8 @@ public class AwardUtil {
 			mode = IAward.DisplayMode.LIST;
 
 		// find teams we're going to base this on
-		ITeam[] teams = contest.getOrderedTeams();
-		if (teams.length == 0)
+		IStanding[] standings = contest.getStandings();
+		if (standings.length == 0)
 			return;
 
 		try {
@@ -605,7 +608,7 @@ public class AwardUtil {
 				throw new IllegalArgumentException("Honor solved parameter invalid");
 			if (solvedBottom >= 0 && solvedTop >= 0 && solvedBottom < solvedTop)
 				throw new IllegalArgumentException("Honor solved parameter invalid");
-			if (solvedBottom > teams.length || solvedTop > teams.length)
+			if (solvedBottom > standings.length || solvedTop > standings.length)
 				throw new IllegalArgumentException("Honor solved parameter invalid");
 		} catch (IllegalArgumentException e) {
 			throw e;
@@ -635,18 +638,17 @@ public class AwardUtil {
 		// find teams we're going to base this on
 
 		// Find the top team
-		int n = teams.length;
+		int n = standings.length;
 		int t = 0;
 		if (percentileTop > 0) {
 			t = (int) Math.floor(percentileTop * n / 100.0);
-			IStanding standing = contest.getStanding(teams[t]);
-			int numSolved = standing.getNumSolved();
+			int numSolved = standings[t].getNumSolved();
 
-			while (t < n && contest.getStanding(teams[t]).getNumSolved() == numSolved) {
+			while (t < n && standings[t].getNumSolved() == numSolved) {
 				t++;
 			}
 		} else if (solvedTop > 0) {
-			while (t < n && contest.getStanding(teams[t]).getNumSolved() > lowestMedalNumSolved - solvedTop) {
+			while (t < n && standings[t].getNumSolved() > lowestMedalNumSolved - solvedTop) {
 				t++;
 			}
 		} else {
@@ -658,14 +660,14 @@ public class AwardUtil {
 		int b = n;
 		if (percentileBottom >= 0 && percentileBottom < 100) {
 			b = (int) Math.round(percentileBottom * n / 100.0);
-			IStanding standing = contest.getStanding(teams[b]);
+			IStanding standing = standings[b];
 			int numSolved = standing.getNumSolved();
-			while (b < n && contest.getStanding(teams[b]).getNumSolved() == numSolved) {
+			while (b < n && standings[b].getNumSolved() == numSolved) {
 				b++;
 			}
 		} else if (solvedBottom >= 0) {
 			b = 0;
-			while (b < n && contest.getStanding(teams[b]).getNumSolved() > lowestMedalNumSolved - solvedBottom) {
+			while (b < n && standings[b].getNumSolved() > lowestMedalNumSolved - solvedBottom) {
 				b++;
 			}
 		}
@@ -675,7 +677,7 @@ public class AwardUtil {
 
 		String[] teamIds = new String[b - t];
 		for (int i = 0; i < b - t; i++) {
-			teamIds[i] = teams[t + i].getId();
+			teamIds[i] = standings[t + i].getTeam().getId();
 		}
 
 		String citation = template.getCitation();
@@ -697,7 +699,7 @@ public class AwardUtil {
 		Award award = new Award(IAward.HONORS, template.getId(), teamIds, citation, mode);
 		// Overwrite the ID to the actual ID, since we know what we are doing
 		award.add("id", template.getId());
-		IStanding standing = contest.getStanding(teams[t]);
+		IStanding standing = standings[t];
 
 		// If the top of our list is just below the medalists or in the medalists, show it before the
 		// medalists
@@ -735,10 +737,12 @@ public class AwardUtil {
 		int count = 0;
 		List<String> teamIds = new ArrayList<>();
 		List<String> organizations = new ArrayList<>();
-		for (ITeam team : contest.getOrderedTeams()) {
-			if (contest.getStanding(team).getNumSolved() == 0 || count == numTeams)
+		IStanding[] standings = contest.getStandings();
+		for (IStanding st : standings) {
+			if (st.getNumSolved() == 0 || count == numTeams)
 				break;
 
+			ITeam team = st.getTeam();
 			String organization = team.getOrganizationId();
 			if (!organizations.contains(organization)) {
 				if (count < numTeams) {
@@ -947,12 +951,12 @@ public class AwardUtil {
 			}
 		}
 
-		ITeam[] teams = contest.getOrderedTeams();
-		int size = teams.length;
+		IStanding[] standings = contest.getStandings();
+		int size = standings.length;
 		for (int i = size - 1; i >= 0; i--) {
-			List<IAward> teamAwards = map.get(teams[i].getId());
+			List<IAward> teamAwards = map.get(standings[i].getTeam().getId());
 			if (teamAwards != null) {
-				Trace.trace(Trace.USER, getFullCitation(contest, teams[i].getId(), teamAwards));
+				Trace.trace(Trace.USER, getFullCitation(contest, standings[i].getTeam().getId(), teamAwards));
 				Trace.trace(Trace.USER, "");
 			}
 		}
