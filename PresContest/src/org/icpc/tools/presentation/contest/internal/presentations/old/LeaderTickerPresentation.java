@@ -8,9 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Dimension2D;
 
 import org.icpc.tools.contest.model.ContestUtil;
-import org.icpc.tools.contest.model.IContest;
-import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.ITeamResult;
+import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.presentation.contest.internal.ICPCColors;
 import org.icpc.tools.presentation.contest.internal.ShadedRectangle;
 import org.icpc.tools.presentation.contest.internal.Utility;
@@ -116,11 +114,10 @@ public class LeaderTickerPresentation extends AbstractTickerPresentation {
 
 	@Override
 	protected void newContent() {
-		IContest sc = getContest();
-		ITeam[] teams = sc.getOrderedTeams();
+		IStanding[] standings = getContest().getStandings();
 		for (int i = 0; i < 12; i++) {
-			ITeamResult tr = sc.getTeamResult(teams[i]);
-			append(new LeaderTicker(i + 1, teams[i].getActualDisplayName(), tr.getNumSolved(), tr.getTime()));
+			IStanding st = standings[i];
+			append(new LeaderTicker(i + 1, st.getTeam().getActualDisplayName(), st.getNumSolved(), st.getTime()));
 		}
 	}
 }

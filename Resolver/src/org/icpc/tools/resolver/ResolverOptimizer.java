@@ -9,6 +9,7 @@ import org.icpc.tools.contest.model.IJudgement;
 import org.icpc.tools.contest.model.IJudgementType;
 import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.feed.ContestSource;
@@ -196,22 +197,22 @@ public class ResolverOptimizer {
 	private static List<ImportantStep> findImportantSubmissions(Contest contest, Contest finalContest) {
 		int count = 0;
 		List<ImportantStep> iList = new ArrayList<>();
-		ITeam[] teams = finalContest.getOrderedTeams();
+		IStanding[] standings = finalContest.getStandings();
 		int NUM = 18; // 18
 		// int NUM = Math.min(18, teams.length);
 		// int NUM = Math.min(10, teams.length);
 		IProblem[] problems = contest.getProblems();
-		for (int i = 0; i < teams.length; i++) {
+		for (int i = 0; i < standings.length; i++) {
 			List<Integer> list = new ArrayList<>();
 			for (int j = 0; j < problems.length; j++) {
-				IResult r1 = contest.getResult(teams[i], j);
+				IResult r1 = contest.getResult(standings[i].getTeam(), j);
 				if (r1.getNumPending() > 0) {
 					list.add(j);
 				}
 			}
 			if (list.size() > 1) {
 				if (i < NUM) {
-					ImportantStep is = new ImportantStep(teams[i].getId());
+					ImportantStep is = new ImportantStep(standings[i].getTeam().getId());
 					is.problemIds = list;
 					iList.add(is);
 				}
@@ -361,10 +362,10 @@ public class ResolverOptimizer {
 	}
 
 	private Resolve getNextResolve(Option opt) {
-		ITeam[] teams = contest.getOrderedTeams();
+		IStanding[] standings = contest.getStandings();
 		IProblem[] problems = contest.getProblems();
-		for (int i = teams.length - 1; i >= 0; i--) {
-			ITeam team = teams[i];
+		for (int i = standings.length - 1; i >= 0; i--) {
+			ITeam team = standings[i].getTeam();
 
 			// check for predetermined steps first
 			for (ImportantStep is : importantSteps) {

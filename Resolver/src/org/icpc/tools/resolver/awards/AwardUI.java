@@ -93,6 +93,7 @@ public class AwardUI {
 	protected Button upload;
 
 	private Map<String, List<IAward>> awards;
+	private Map<String, IStanding> standingMap;
 
 	protected AwardUI(final Shell shell) {
 		shell.setLayout(new GridLayout());
@@ -405,10 +406,15 @@ public class AwardUI {
 					runAsync(() -> {
 						teamTable.setSortColumn(null);
 
-						teams = contest.getOrderedTeams();
-						for (ITeam team : teams) {
+						IStanding[] standings = contest.getStandings();
+						teams = new ITeam[standings.length];
+						standingMap = new HashMap<String, IStanding>();
+						for (int i = 0; i < standings.length; i++) {
+							IStanding s = standings[i];
+							teams[i] = s.getTeam();
+							standingMap.put(s.getTeam().getId(), s);
 							TableItem ti = new TableItem(teamTable, SWT.NONE);
-							updateTableItem(ti, team);
+							updateTableItem(ti, s.getTeam());
 						}
 
 						rankAwards.setEnabled(true);
@@ -460,8 +466,8 @@ public class AwardUI {
 			in = -1;
 		final int inc = in;
 		Comparator<ITeam> comparator = (ITeam t1, ITeam t2) -> {
-			IStanding s1 = contest.getStanding(t1);
-			IStanding s2 = contest.getStanding(t2);
+			IStanding s1 = standingMap.get(t1.getId());
+			IStanding s2 = standingMap.get(t2.getId());
 			if (col == SORT_RANK) {
 				return (s1.getRank() - s2.getRank()) * inc;
 			} else if (col == SORT_TEAM_ID) {
@@ -573,7 +579,7 @@ public class AwardUI {
 	protected void updateTableItem(TableItem ti, ITeam team) {
 		synchronized (teamTable) {
 			ti.setData(team);
-			IStanding standing = contest.getStanding(team);
+			IStanding standing = standingMap.get(team.getId());
 			String awardStr = getAwardString(team);
 			String groupName = getGroupLabel(team);
 			ti.setText(new String[] { standing.getRank() + "", team.getLabel(), team.getActualDisplayName(), groupName,

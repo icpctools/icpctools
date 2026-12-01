@@ -366,8 +366,8 @@ public class ResolverLogic {
 			steps.add(new ResolverPresentation(ResolverPresentation.Presentations.JUDGE));
 			timing = new JudgeQueueTiming();
 		} else {
-			ITeam[] teams = contest.getOrderedTeams();
-			steps.add(selStep.withTeam(teams[teams.length - 1]));
+			IStanding[] standings = contest.getStandings();
+			steps.add(selStep.withTeam(standings[standings.length - 1].getTeam()));
 			timing = new ScoreboardTiming();
 		}
 		steps.add(new PauseStep());
@@ -387,7 +387,7 @@ public class ResolverLogic {
 		if (runInfo != null)
 			projectStandings(runInfo);
 
-		int currentRow = contest.getOrderedTeams().length - 1;
+		int currentRow = contest.getStandings().length - 1;
 		while (currentRow >= 0) {
 			Trace.trace(Trace.INFO, "Resolving row: " + currentRow);
 
@@ -399,8 +399,8 @@ public class ResolverLogic {
 			// highlight team
 			boolean doneWithRow = false;
 			while (!doneWithRow) {
-				ITeam[] teams = contest.getOrderedTeams();
-				ITeam team = teams[currentRow];
+				IStanding[] standings = contest.getStandings();
+				ITeam team = standings[currentRow].getTeam();
 				steps.add(selStep.withTeam(team));
 				timing.onStep(steps, State.SELECT_TEAM);
 
@@ -471,9 +471,9 @@ public class ResolverLogic {
 
 					// check for awards we've missed
 					if (timing instanceof JudgeQueueTiming) {
-						ITeam[] teams2 = contest.getOrderedTeams();
-						for (int r = teams2.length - 1; r >= currentRow; r--) {
-							ITeam missedTeam = teams2[r];
+						IStanding[] standings2 = contest.getStandings();
+						for (int r = standings2.length - 1; r >= currentRow; r--) {
+							ITeam missedTeam = standings2[r].getTeam();
 							String missedTeamId = missedTeam.getId();
 							List<IAward> teamAwards = awards.get(missedTeamId);
 							if (teamAwards != null && !teamAwards.isEmpty()) {
@@ -719,8 +719,7 @@ public class ResolverLogic {
 		}
 
 		// for solution and honor awards, wait until every team higher on the scoreboard has solved
-		// more
-		// problems than the given number
+		// more problems than the given number
 		if ((award.getAwardType() == IAward.SOLVED || award.getAwardType() == IAward.HONORS)
 				&& award.getParameters() != null && award.getParameters().containsKey("numSolved")) {
 			int numSolved = -1;
@@ -732,14 +731,14 @@ public class ResolverLogic {
 			}
 
 			if (numSolved > 0) {
-				ITeam[] teams = contest.getOrderedTeams();
+				IStanding[] standings = contest.getStandings();
 				for (int i = 0; i < row; i++) {
-					ITeamResult tr = contest.getTeamResult(teams[i]);
+					ITeamResult tr = contest.getTeamResult(standings[i].getTeam());
 					if (tr.getNumSolved() <= numSolved)
 						return false;
 				}
 				if (!after) {
-					ITeamResult tr = contest.getTeamResult(teams[row]);
+					ITeamResult tr = contest.getTeamResult(standings[row].getTeam());
 					if (tr.getNumSolved() <= numSolved)
 						return false;
 				}
@@ -875,11 +874,11 @@ public class ResolverLogic {
 	}
 
 	private SubmissionInfo getNextResolve() {
-		ITeam[] teams = contest.getOrderedTeams();
+		IStanding[] standings = contest.getStandings();
 		IProblem[] problems = contest.getProblems();
 		int numProblems = problems.length;
-		for (int i = teams.length - 1; i >= 0; i--) {
-			ITeam team = teams[i];
+		for (int i = standings.length - 1; i >= 0; i--) {
+			ITeam team = standings[i].getTeam();
 
 			// check for predetermined steps first
 			for (PredeterminedStep ps : predeterminedSteps) {

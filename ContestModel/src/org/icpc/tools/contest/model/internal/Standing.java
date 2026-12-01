@@ -1,6 +1,7 @@
 package org.icpc.tools.contest.model.internal;
 
 import org.icpc.tools.contest.model.IStanding;
+import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.ITeamResult;
 import org.icpc.tools.contest.model.feed.RelativeTime;
 
@@ -8,8 +9,13 @@ public class Standing implements IStanding {
 	private ITeamResult tr;
 	private int rank;
 
-	public Standing(TeamResult tr2) {
+	public Standing(ITeamResult tr2) {
 		this.tr = tr2;
+	}
+
+	@Override
+	public ITeam getTeam() {
+		return tr.getTeam();
 	}
 
 	@Override

@@ -28,7 +28,7 @@ public class ProjectionScoreboardService {
 				solvedJT = type;
 		}
 
-		ITeam[] teams = contest.getOrderedTeams();
+		IStanding[] standings = contest.getStandings();
 		int numProblems = contest.getNumProblems();
 		long contestTimeMs = contest.getContestTimeOfLastEvent();
 		// contestTimeMs -= 12_000_000;
@@ -53,13 +53,13 @@ public class ProjectionScoreboardService {
 
 		pw.write("  \"rows\": [\n");
 		boolean firstTeam = true;
-		for (ITeam team : teams) {
-			IStanding s = contest.getStanding(team);
-
+		for (IStanding s : standings) {
 			if (!firstTeam)
 				pw.write(",\n");
 			else
 				firstTeam = false;
+
+			ITeam team = s.getTeam();
 
 			// [{"rank":1,"team_id":"42","score":{"num_solved":3,"total_time":340},
 			pw.write("{\"rank\":" + s.getRank() + ",");
@@ -173,11 +173,11 @@ public class ProjectionScoreboardService {
 	private static long getSafetyFactor(Contest contest, ITeam team, IStanding s, long contestTimeMs,
 			long contestTimeMs2) {
 		int i = contest.getOrderOf(team);
-		int[] order = contest.getOrder();
-		if (i == order.length - 1)
+		IStanding[] standings = contest.getStandings();
+		if (i == standings.length - 1)
 			return -1;
 
-		IStanding nextS = contest.getStanding(order[i + 1]);
+		IStanding nextS = standings[i + 1];
 		if (nextS.getNumSolved() == s.getNumSolved())
 			return Math.min((contestTimeMs - contestTimeMs2) + (nextS.getTime() - s.getTime()),
 					(contest.getDuration() - contestTimeMs2));

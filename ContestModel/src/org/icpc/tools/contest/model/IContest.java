@@ -400,6 +400,13 @@ public interface IContest {
 	ITeamResult getTeamResult(ITeam team);
 
 	/**
+	 * Returns the current contest standings.
+	 *
+	 * @return contest standings
+	 */
+	IStanding[] getStandings();
+
+	/**
 	 * Returns the current standing for the given team.
 	 *
 	 * @param team a team

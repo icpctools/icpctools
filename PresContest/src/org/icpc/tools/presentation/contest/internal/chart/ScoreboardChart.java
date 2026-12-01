@@ -3,6 +3,7 @@ package org.icpc.tools.presentation.contest.internal.chart;
 import java.awt.Color;
 
 import org.icpc.tools.contest.model.IContest;
+import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.TimeFilter;
 import org.icpc.tools.contest.model.internal.Contest;
@@ -56,18 +57,18 @@ public class ScoreboardChart extends AbstractChartPresentation {
 		int[][] teamData = new int[NUM_TEAMS][numValues];
 		String[] tIds = new String[NUM_TEAMS];
 
-		ITeam[] teams = contest.getOrderedTeams();
+		IStanding[] standings = contest.getStandings();
 
 		// pick the current top X teams
 		for (int i = 0; i < NUM_TEAMS; i++)
-			tIds[i] = teams[i].getId();
+			tIds[i] = standings[i].getTeam().getId();
 
 		for (int i = 0; i < numValues; i++) {
 			IContest c = ((Contest) contest).clone(new TimeFilter(contest, i * MIN_PER_STEP * 60_000_000));
 
 			for (int j = 0; j < NUM_TEAMS; j++) {
 				ITeam t = c.getTeamById(tIds[j]);
-				teamData[j][i] = teams.length - c.getOrderOf(t);
+				teamData[j][i] = standings.length - c.getOrderOf(t);
 				if (c.getStanding(t).getNumSolved() == 0)
 					teamData[j][i] = 0;
 			}
@@ -75,7 +76,7 @@ public class ScoreboardChart extends AbstractChartPresentation {
 
 		for (int i = 0; i < NUM_TEAMS; i++) {
 			getSeries()[i].setValues(teamData[i]);
-			getSeries()[i].setTitle(teams[i].getActualDisplayName());
+			getSeries()[i].setTitle(standings[i].getTeam().getActualDisplayName());
 		}
 	}
 }

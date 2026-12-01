@@ -1,19 +1,27 @@
 package org.icpc.tools.contest.model.internal;
 
+import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.ITeamResult;
 import org.icpc.tools.contest.model.feed.RelativeTime;
 
 public class TeamResult implements ITeamResult {
+	private ITeam team;
 	private long penalty;
 	private int numSolved;
 	private long lastSolution;
 	private double score;
 
-	public TeamResult(int numSolved2, long penalty2, double score2, long lastSolution2) {
+	public TeamResult(ITeam team, int numSolved2, long penalty2, double score2, long lastSolution2) {
+		this.team = team;
 		this.numSolved = numSolved2;
 		this.penalty = penalty2;
 		this.score = score2;
 		this.lastSolution = lastSolution2;
+	}
+
+	@Override
+	public ITeam getTeam() {
+		return team;
 	}
 
 	public void setPenalty(long penalty) {

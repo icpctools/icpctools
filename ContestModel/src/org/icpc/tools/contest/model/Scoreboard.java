@@ -19,7 +19,7 @@ public class Scoreboard {
 	 * Outputs the current/latest scoreboard.
 	 */
 	public static void writeScoreboard(PrintWriter pw, IContest contest) {
-		ITeam[] teams = contest.getOrderedTeams();
+		IStanding[] standings = contest.getStandings();
 		int numProblems = contest.getNumProblems();
 
 		pw.write("{");
@@ -50,8 +50,8 @@ public class Scoreboard {
 
 		pw.write("  \"rows\": [\n");
 		boolean firstTeam = true;
-		for (ITeam team : teams) {
-			IStanding s = contest.getStanding(team);
+		for (IStanding s : standings) {
+			ITeam team = s.getTeam();
 
 			if (!firstTeam)
 				pw.write(",\n");
