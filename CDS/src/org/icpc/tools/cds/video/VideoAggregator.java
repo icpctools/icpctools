@@ -77,20 +77,11 @@ public class VideoAggregator {
 
 	protected static Stats stats = new Stats();
 
-	protected static VideoHandler[] HANDLERS = { new HLSHandler(), new MPEGTSHandler(), new OggHandler(),
-			new FLVHandler() };
+	protected VideoHandler[] HANDLERS = { new HLSHandler(), new MPEGTSHandler(), new OggHandler(), new FLVHandler() };
 
-	protected static VideoHandler defaultHandler = HANDLERS[1];
+	protected VideoHandler defaultHandler = HANDLERS[1];
 
-	static {
-		String defaultStr = System.getProperty("ICPC_VIDEO");
-		if (defaultStr != null && defaultStr.length() > 0) {
-			defaultHandler = getHandler(defaultStr);
-			Trace.trace(Trace.USER, "Default video handler: " + defaultHandler.getName());
-		}
-	}
-
-	protected static VideoAggregator instance = new VideoAggregator();
+	protected static VideoAggregator instance;
 
 	class Channel {
 		int stream = -1;
@@ -106,6 +97,12 @@ public class VideoAggregator {
 	private VideoAggregator() {
 		super();
 
+		String defaultStr = System.getProperty("ICPC_VIDEO");
+		if (defaultStr != null && defaultStr.length() > 0) {
+			defaultHandler = getHandler(defaultStr);
+			Trace.trace(Trace.USER, "Default video handler: " + defaultHandler.getName());
+		}
+
 		for (int i = 0; i < MAX_CHANNELS; i++)
 			channels[i] = new Channel();
 	}
@@ -114,7 +111,9 @@ public class VideoAggregator {
 		return instance != null;
 	}
 
-	public static VideoAggregator getInstance() {
+	public static synchronized VideoAggregator getInstance() {
+		if (instance == null)
+			instance = new VideoAggregator();
 		return instance;
 	}
 
@@ -161,7 +160,7 @@ public class VideoAggregator {
 		getExecutor().execute(r);
 	}
 
-	private static VideoHandler getHandler(String name) {
+	private VideoHandler getHandler(String name) {
 		if (name == null)
 			return defaultHandler;
 
