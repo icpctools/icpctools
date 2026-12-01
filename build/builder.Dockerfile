@@ -1,4 +1,4 @@
-FROM docker.io/eclipse-temurin:17-jdk
+FROM docker.io/eclipse-temurin:25-jdk
 
 LABEL maintainer="ICPC Tools Team"
 LABEL org.opencontainers.image.description="ICPC Tools code builder"

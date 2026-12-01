@@ -14,7 +14,7 @@ RUN apt-get update && \
 # Install SDKMAN!
 RUN rm /bin/sh && ln -s /bin/bash /bin/sh
 RUN curl -s "https://get.sdkman.io" | bash
-RUN source "$HOME/.sdkman/bin/sdkman-init.sh" && sdk install java 17.0.1-open
+RUN source "$HOME/.sdkman/bin/sdkman-init.sh" && sdk install java 25.0.3-tem
 
 # Install CDS
 RUN mkdir -p /opt && \
