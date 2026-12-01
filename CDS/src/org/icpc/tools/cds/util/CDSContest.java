@@ -216,15 +216,22 @@ public class CDSContest extends Contest {
 				if (team.getGroupIds() == null)
 					return;
 
-				boolean found = false;
+				// create a list of matching groups this team is part of
+				List<String> ids = new ArrayList<String>();
 				for (String gId : team.getGroupIds()) {
 					if (view.matchesGroup(gId)) {
-						found = true;
-						break;
+						ids.add(gId);
 					}
 				}
-				if (!found)
+
+				// if no groups, the team should be excluded
+				if (ids.size() == 0)
 					return;
+
+				// if the list of groups is different, store the change
+				if (ids.size() != team.getGroupIds().length) {
+					team.add("group_ids", ids.toArray(new String[0]));
+				}
 			}
 			if (obj instanceof Submission) {
 				Submission sub = (Submission) obj;
