@@ -293,6 +293,12 @@ Allows the resolver to be run against an incomplete contest. Unjudged submission
 automatically discarded before resolving.
 
 ```
+--ignore-award-validation
+```
+Allows the resolver to continue even if loaded awards do not match the final contest standings
+(for example, when manual award overrides are intentionally used).
+
+```
 --pause <#>
 ```
 Starts the resolver at the specified "pause" (i.e. click). Useful for testing or jumping
