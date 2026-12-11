@@ -996,4 +996,178 @@ public class AwardUtil {
 			return Messages.getString("awardChampions").replace("{0}", groupName);
 		return Messages.getString("awardChampions2").replace("{0}", groupName).replace("{1}", getPlaceString(ind));
 	}
+
+	/**
+	 * Validate standard awards against the final standings and submissions of the contest.
+	 * Returns a list of human-readable issues, or an empty list if all checked awards are consistent.
+	 */
+	public static List<String> validateAwards(IContest contest) {
+		List<String> errors = new ArrayList<>();
+		IAward[] awards = contest.getAwards();
+		if (awards == null || awards.length == 0)
+			return errors;
+
+		List<ITeam> orderedTeams = Arrays.asList(contest.getOrderedTeams());
+		Map<String, Integer> teamRanks = new HashMap<>();
+		for (ITeam team : orderedTeams) {
+			IStanding standing = contest.getStanding(team);
+			if (standing != null)
+				teamRanks.put(team.getId(), standing.getRank());
+		}
+
+		Map<String, Set<String>> actualFts = new HashMap<>();
+		for (ISubmission s : contest.getSubmissions()) {
+			if (contest.isSolved(s) && contest.isFirstToSolve(s))
+				actualFts.computeIfAbsent(s.getProblemId(), k -> new HashSet<>()).add(s.getTeamId());
+		}
+
+		IAward[] medals = new IAward[3]; // gold, silver, bronze
+		Set<String> ftsAwardedProblems = new HashSet<>();
+
+		for (IAward award : awards) {
+			String id = award.getId();
+			AwardType type = award.getAwardType();
+			String[] teamIds = award.getTeamIds();
+
+			if (teamIds != null) {
+				Set<String> seen = new HashSet<>();
+				for (String teamId : teamIds) {
+					if (!seen.add(teamId))
+						errors.add("Award '" + id + "' contains duplicate team " + formatTeam(contest, teamId));
+					if (contest.getTeamById(teamId) == null)
+						errors.add("Award '" + id + "' references unknown team " + teamId);
+				}
+			}
+
+			if (type == IAward.WINNER) {
+				validateRankedSlice(contest, award, orderedTeams, 0, teamRanks, null, null, errors);
+			} else if (type == IAward.RANK) {
+				try {
+					int pos = Integer.parseInt(id.substring("rank-".length()));
+					validateRankedSlice(contest, award, orderedTeams, pos - 1, teamRanks, null, null, errors);
+				} catch (NumberFormatException ignored) {
+				}
+			} else if (type == IAward.MEDAL) {
+				if ("gold-medal".equals(id))
+					medals[0] = award;
+				else if ("silver-medal".equals(id))
+					medals[1] = award;
+				else if ("bronze-medal".equals(id))
+					medals[2] = award;
+			} else if (type == IAward.GROUP || type == IAward.GROUP_HIGHLIGHT) {
+				String groupId = id.substring(type == IAward.GROUP ? "group-winner-".length() : "group-highlight-".length());
+				IGroup group = contest.getGroupById(groupId);
+				if (group != null) {
+					List<ITeam> groupTeams = new ArrayList<>();
+					for (ITeam team : orderedTeams) {
+						if (team.getGroupIds() != null && Arrays.asList(team.getGroupIds()).contains(groupId))
+							groupTeams.add(team);
+					}
+					validateRankedSlice(contest, award, groupTeams, 0, teamRanks, null, "group '" + group.getName() + "'",
+							errors);
+				}
+			} else if (type == IAward.FIRST_TO_SOLVE) {
+				String problemId = id.substring("first-to-solve-".length());
+				ftsAwardedProblems.add(problemId);
+				IProblem problem = contest.getProblemById(problemId);
+				if (problem == null) {
+					errors.add("Award '" + id + "' references unknown problem '" + problemId + "'");
+				} else {
+					Set<String> expected = actualFts.getOrDefault(problemId, Collections.emptySet());
+					Set<String> awarded = teamIds == null ? Collections.emptySet() : new HashSet<>(Arrays.asList(teamIds));
+					if (!awarded.equals(expected)) {
+						errors.add("Award '" + id + "' for problem " + problem.getLabel() + ": assigned to "
+								+ formatTeams(contest, awarded) + ", expected " + formatTeams(contest, expected));
+					}
+				}
+			}
+		}
+
+		int medalOffset = 0;
+		Set<String> awardedMedalists = new HashSet<>();
+		for (IAward medal : medals) {
+			if (medal != null && medal.getTeamIds() != null && medal.getTeamIds().length > 0) {
+				validateRankedSlice(contest, medal, orderedTeams, medalOffset, teamRanks, awardedMedalists, null, errors);
+				medalOffset += medal.getTeamIds().length;
+			}
+		}
+
+		if (!ftsAwardedProblems.isEmpty()) {
+			for (Map.Entry<String, Set<String>> entry : actualFts.entrySet()) {
+				if (!ftsAwardedProblems.contains(entry.getKey())) {
+					IProblem p = contest.getProblemById(entry.getKey());
+					String label = p != null ? p.getLabel() + " [" + entry.getKey() + "]" : entry.getKey();
+					errors.add("Missing first-to-solve award for problem " + label + ": first solved by "
+							+ formatTeams(contest, entry.getValue()));
+				}
+			}
+		}
+
+		return errors;
+	}
+
+	private static void validateRankedSlice(IContest contest, IAward award, List<ITeam> pool, int offset,
+			Map<String, Integer> teamRanks, Set<String> seenAcrossTiers, String scope, List<String> errors) {
+		String[] teamIds = award.getTeamIds();
+		if (teamIds == null || teamIds.length == 0)
+			return;
+
+		String prefix = "Award '" + award.getId() + "'" + (scope != null ? " for " + scope : "");
+		if (seenAcrossTiers != null) {
+			for (String teamId : teamIds) {
+				if (!seenAcrossTiers.add(teamId))
+					errors.add(prefix + " duplicates team " + formatTeam(contest, teamId) + " from a higher tier");
+			}
+		}
+
+		if (offset < 0 || offset + teamIds.length > pool.size()) {
+			errors.add(prefix + " assigns " + teamIds.length + " team(s) starting at position " + (offset + 1)
+					+ ", exceeding eligible team count (" + pool.size() + ")");
+			return;
+		}
+
+		Set<String> eligibleIds = new HashSet<>();
+		for (ITeam t : pool)
+			eligibleIds.add(t.getId());
+
+		List<Integer> expectedRanks = new ArrayList<>(teamIds.length);
+		for (int i = offset; i < offset + teamIds.length; i++)
+			expectedRanks.add(contest.getStanding(pool.get(i)).getRank());
+		Collections.sort(expectedRanks);
+
+		List<Integer> actualRanks = new ArrayList<>(teamIds.length);
+		boolean hasIneligible = false;
+		for (String teamId : teamIds) {
+			if (!eligibleIds.contains(teamId)) {
+				hasIneligible = true;
+				if (contest.getTeamById(teamId) != null)
+					errors.add(prefix + " assigned to ineligible/hidden team " + formatTeam(contest, teamId));
+			} else {
+				actualRanks.add(teamRanks.get(teamId));
+			}
+		}
+		Collections.sort(actualRanks);
+
+		if (!hasIneligible && !actualRanks.equals(expectedRanks)) {
+			List<String> assigned = new ArrayList<>();
+			for (String id : teamIds)
+				assigned.add("#" + teamRanks.get(id) + " " + formatTeam(contest, id));
+			errors.add(prefix + ": ranks " + actualRanks + ", expected " + expectedRanks + " -- assigned: "
+					+ String.join(", ", assigned));
+		}
+	}
+
+	private static String formatTeam(IContest contest, String teamId) {
+		ITeam team = contest.getTeamById(teamId);
+		return team == null ? teamId : teamId + " \"" + team.getActualDisplayName() + "\"";
+	}
+
+	private static String formatTeams(IContest contest, Set<String> teamIds) {
+		if (teamIds == null || teamIds.isEmpty())
+			return "none";
+		List<String> parts = new ArrayList<>();
+		for (String id : teamIds)
+			parts.add(formatTeam(contest, id));
+		return String.join(", ", parts);
+	}
 }
