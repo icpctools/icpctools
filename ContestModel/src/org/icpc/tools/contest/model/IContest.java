@@ -563,8 +563,6 @@ public interface IContest {
 	 */
 	IRun[] getRunsByJudgementId(String id);
 
-	Status getStatus(ISubmission submission);
-
 	boolean isSolved(ISubmission submission);
 
 	boolean isJudged(ISubmission submission);

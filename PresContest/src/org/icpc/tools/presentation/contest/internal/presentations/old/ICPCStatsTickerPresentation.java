@@ -10,7 +10,6 @@ import org.icpc.tools.contest.Trace;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.StatisticsGenerator;
 
 public class ICPCStatsTickerPresentation extends AbstractTickerPresentation {
@@ -64,18 +63,17 @@ public class ICPCStatsTickerPresentation extends AbstractTickerPresentation {
 			append(new StringTicker("No statistics available"));
 	}
 
-	public void handleRuns(ISubmission[] runs) {
-		for (ISubmission run : runs) {
-			Trace.trace(Trace.ERROR, run + "");
+	public void handleRuns(ISubmission[] submissions) {
+		for (ISubmission submission : submissions) {
+			Trace.trace(Trace.ERROR, submission + "");
 			IContest contest = getContest();
-			ITeam team = contest.getTeamById(run.getTeamId());
-			Status status = contest.getStatus(run);
-			if (status == Status.SOLVED) {
-				String s = team.getActualDisplayName() + " solved problem " + run.getProblemId();
+			ITeam team = contest.getTeamById(submission.getTeamId());
+			if (contest.isSolved(submission)) {
+				String s = team.getActualDisplayName() + " solved problem " + submission.getProblemId();
 				append(new StringTicker(s));
 				// append(new GapTicker(20));
-			} else if (status == Status.SUBMITTED) {
-				String s = team.getActualDisplayName() + " submitted a run for problem " + run.getProblemId();
+			} else if (!contest.isJudged(submission)) {
+				String s = team.getActualDisplayName() + " submitted a run for problem " + submission.getProblemId();
 				append(new StringTicker(s));
 				// append(new GapTicker(20));
 			}

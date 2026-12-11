@@ -81,7 +81,8 @@ public class ShadedRectangle {
 
 	public static void drawRoundRect(Graphics2D g, int x, int y, int w, int h, IContest contest, IResult result,
 			long time, String s) {
-		Paint paint = getPaint(h, result.getStatus(), ContestUtil.isRecent(contest, result), result.isFirstToSolve(), time);
+		Paint paint = getPaint(h, result.getStatus(), ContestUtil.isRecent(contest, result), result.isFirstToSolve(),
+				time);
 		Color outline = null;
 		if (result.isFirstToSolve())
 			outline = ICPCColors.SOLVED_COLOR;
@@ -89,10 +90,11 @@ public class ShadedRectangle {
 		drawRoundRect(g, x, y, w, h, paint, outline, s);
 	}
 
-	public static void drawRoundRect(Graphics2D g, int x, int y, int w, int h, IContest contest, ISubmission submission, long time,
-			String s) {
+	public static void drawRoundRect(Graphics2D g, int x, int y, int w, int h, IContest contest, ISubmission submission,
+			long time, String s) {
 		boolean isFTS = contest.isFirstToSolve(submission);
-		Paint paint = getPaint(h, contest.getStatus(submission), ContestUtil.isRecent(contest, submission), isFTS, time);
+		Status st = ContestUtil.getStatus(contest, submission);
+		Paint paint = getPaint(h, st, ContestUtil.isRecent(contest, submission), isFTS, time);
 		Color outline = null;
 		if (isFTS)
 			outline = ICPCColors.SOLVED_COLOR;

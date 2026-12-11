@@ -2,7 +2,6 @@ package org.icpc.tools.presentation.contest.internal.chart;
 
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.ISubmission;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.ContestData;
 import org.icpc.tools.presentation.contest.internal.ICPCColors;
 import org.icpc.tools.presentation.contest.internal.ICPCFont;
@@ -61,10 +60,9 @@ public class TotalProblemsChart extends AbstractChartPresentation {
 		for (ISubmission s : submissions) {
 			int rt = (int) Math.max(0, s.getContestTime() / 1000L / 60 / MIN);
 			rt = Math.min(rt, numValues - 1);
-			Status status = contest.getStatus(s);
-			if (status == Status.SOLVED)
+			if (contest.isSolved(s))
 				solns[rt]++;
-			else if (status == Status.FAILED)
+			else if (contest.isJudged(s))
 				fails[rt]++;
 			else
 				pends[rt]++;

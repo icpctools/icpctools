@@ -99,8 +99,10 @@ public class DivisionUtil {
 			}
 		}
 		if ((!isDiv1 && isTeamDiv1) || (isDiv2 && !isTeamDiv2)) {
+			String status = contest.isSolved(submission) ? "solved"
+					: (contest.isJudged(submission) ? "failed" : "submitted");
 			Trace.trace(Trace.ERROR, "Team submitted out of division: " + teamId + " - " + team.getActualDisplayName());
-			Trace.trace(Trace.ERROR, "   Submission: " + submission.getId() + " " + contest.getStatus(submission).name());
+			Trace.trace(Trace.ERROR, "   Submission: " + submission.getId() + " " + status);
 			Trace.trace(Trace.ERROR, "   Problem: " + pId + " - " + p.getName());
 		}
 	}
