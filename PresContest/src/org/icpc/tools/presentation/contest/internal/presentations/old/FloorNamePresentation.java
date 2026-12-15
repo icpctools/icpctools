@@ -3,6 +3,7 @@ package org.icpc.tools.presentation.contest.internal.presentations.old;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.Paint;
 import java.awt.Rectangle;
 
 import org.icpc.tools.contest.model.FloorMap;
@@ -32,14 +33,14 @@ public class FloorNamePresentation extends AbstractICPCPresentation {
 
 		floor.drawFloor(g, new Rectangle(0, 0, width, height), new FloorMap.ScreenColors() {
 			@Override
-			public Color getDeskOutlineColor(String teamId) {
+			public Color getDeskOutline(String teamId) {
 				if (team != null && team.getId().equals(teamId))
 					return Color.WHITE;
 				return Color.BLACK;
 			}
 
 			@Override
-			public Color getDeskFillColor(String teamId) {
+			public Paint getDeskFill(String teamId) {
 				if (team != null && team.getId().equals(teamId))
 					return Color.BLACK;
 				return Color.WHITE;
