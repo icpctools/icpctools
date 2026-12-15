@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Paint;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -78,22 +79,22 @@ public class ContestFloorPresentation extends AbstractICPCPresentation {
 			}
 
 			@Override
-			public Color getTeamAreaFillColor() {
+			public Paint getTeamAreaFill() {
 				return isLightMode() ? Color.WHITE : Color.BLACK;
 			}
 
 			@Override
-			public Color getTeamAreaOutlineColor() {
+			public Color getTeamAreaOutline() {
 				return isLightMode() ? Color.LIGHT_GRAY : Color.GRAY;
 			}
 
 			@Override
-			public Color getSeatFillColor() {
+			public Color getSeatFill() {
 				return isLightMode() ? Color.LIGHT_GRAY : DARKEST_GRAY;
 			}
 
 			@Override
-			public Color getSeatOutlineColor() {
+			public Color getSeatOutline() {
 				return isLightMode() ? Color.GRAY : DARKISH_GRAY;
 			}
 
@@ -103,12 +104,12 @@ public class ContestFloorPresentation extends AbstractICPCPresentation {
 			}
 
 			@Override
-			public Color getDeskOutlineColor(String teamId) {
+			public Color getDeskOutline(String teamId) {
 				return isLightMode() ? Color.DARK_GRAY : Color.GRAY;
 			}
 
 			@Override
-			public Color getDeskFillColor(String teamId) {
+			public Color getDeskFill(String teamId) {
 				return isLightMode() ? LIGHTER_GRAY : DARKER_GRAY;
 			}
 		});

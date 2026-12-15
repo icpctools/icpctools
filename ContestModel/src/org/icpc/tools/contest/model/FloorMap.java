@@ -4,6 +4,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Paint;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
@@ -34,19 +35,19 @@ public class FloorMap {
 
 	// default colors for printing
 	public static class FloorColors {
-		public Color getTeamAreaFillColor() {
+		public Paint getTeamAreaFill() {
 			return null;
 		}
 
-		public Color getTeamAreaOutlineColor() {
+		public Color getTeamAreaOutline() {
 			return Color.LIGHT_GRAY;
 		}
 
-		public Color getSeatFillColor() {
+		public Paint getSeatFill() {
 			return null;
 		}
 
-		public Color getSeatOutlineColor() {
+		public Color getSeatOutline() {
 			return Color.LIGHT_GRAY;
 		}
 
@@ -54,11 +55,11 @@ public class FloorMap {
 			return null;
 		}
 
-		public Color getDeskOutlineColor(String id) {
+		public Color getDeskOutline(String id) {
 			return Color.BLACK;
 		}
 
-		public Color getDeskFillColor(String id) {
+		public Paint getDeskFill(String id) {
 			return Color.WHITE;
 		}
 
@@ -69,32 +70,32 @@ public class FloorMap {
 
 	public static class ScreenColors extends FloorColors {
 		@Override
-		public Color getTeamAreaFillColor() {
+		public Paint getTeamAreaFill() {
 			return Color.DARK_GRAY;
 		}
 
 		@Override
-		public Color getTeamAreaOutlineColor() {
+		public Color getTeamAreaOutline() {
 			return null;
 		}
 
 		@Override
-		public Color getSeatFillColor() {
+		public Paint getSeatFill() {
 			return Color.DARK_GRAY;
 		}
 
 		@Override
-		public Color getSeatOutlineColor() {
+		public Color getSeatOutline() {
 			return Color.DARK_GRAY;
 		}
 
 		@Override
-		public Color getDeskOutlineColor(String id) {
+		public Color getDeskOutline(String id) {
 			return Color.WHITE;
 		}
 
 		@Override
-		public Color getDeskFillColor(String id) {
+		public Paint getDeskFill(String id) {
 			return Color.BLACK;
 		}
 
@@ -659,9 +660,9 @@ public class FloorMap {
 		return gg;
 	}
 
-	private static void draw(Graphics2D g, Shape s, Color fill, Color outline) {
+	private static void draw(Graphics2D g, Shape s, Paint fill, Color outline) {
 		if (fill != null) {
-			g.setColor(fill);
+			g.setPaint(fill);
 			g.fill(s);
 		}
 		if (outline != null) {
@@ -764,7 +765,7 @@ public class FloorMap {
 
 			Rectangle2D.Double tr1 = new Rectangle2D.Double(-(teamAreaDepth + 1.0f) * scale / 2f,
 					-teamAreaWidth * scale / 2f, teamAreaDepth * scale, teamAreaWidth * scale);
-			draw(gg, tr1, colors.getTeamAreaFillColor(), colors.getTeamAreaOutlineColor());
+			draw(gg, tr1, colors.getTeamAreaFill(), colors.getTeamAreaOutline());
 
 			// seats
 			double c = tableWidth * scale / 8f;
@@ -772,14 +773,14 @@ public class FloorMap {
 			for (int i = 0; i < 3; i++) {
 				RoundRectangle2D.Double tr = new RoundRectangle2D.Double(-tableDepth * scale * 0.75f,
 						-tableWidth * scale / 2f + c * i * 2.5f + c / 2f, tableDepth * scale * 0.25f, c * 2f, rnd, rnd);
-				draw(gg, tr, colors.getSeatFillColor(), colors.getSeatOutlineColor());
+				draw(gg, tr, colors.getSeatFill(), colors.getSeatOutline());
 			}
 
 			// table
 			Rectangle2D.Double tr = new Rectangle2D.Double(-tableDepth * scale / 2f, -tableWidth * scale / 2f,
 					tableDepth * scale, tableWidth * scale);
 			String id = t.getId();
-			draw(gg, tr, colors.getDeskFillColor(id), colors.getDeskOutlineColor(id));
+			draw(gg, tr, colors.getDeskFill(id), colors.getDeskOutline(id));
 			BufferedImage img = colors.getTeamLogo(id);
 
 			gg.setColor(colors.getTextColor());

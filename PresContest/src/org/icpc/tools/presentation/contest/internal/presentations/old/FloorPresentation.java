@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Paint;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 
@@ -62,7 +63,7 @@ public class FloorPresentation extends AbstractICPCPresentation {
 
 		floor.drawFloor(g, new Rectangle(0, h, width, height - h), new FloorMap.ScreenColors() {
 			@Override
-			public Color getDeskFillColor(String teamId) {
+			public Paint getDeskFill(String teamId) {
 				// find last run by this team
 				ISubmission[] runs = contest.getSubmissions();
 				int size2 = runs.length;
