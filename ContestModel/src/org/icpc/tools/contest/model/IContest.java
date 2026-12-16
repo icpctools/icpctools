@@ -145,6 +145,13 @@ public interface IContest {
 	ScoreboardType getScoreboardType();
 
 	/**
+	 * Returns the group id that matches the teams in the main/default scoreboard.
+	 *
+	 * @return the group id
+	 */
+	String getMainScoreboardGroupId();
+
+	/**
 	 * Returns the logo file.
 	 *
 	 * @return
