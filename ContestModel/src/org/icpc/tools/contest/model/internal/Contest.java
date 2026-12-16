@@ -673,6 +673,11 @@ public class Contest implements IContest {
 		return info.getScoreboardType();
 	}
 
+	@Override
+	public String getMainScoreboardGroupId() {
+		return info.getMainScoreboardGroupId();
+	}
+
 	/**
 	 * Returns the logo file.
 	 *

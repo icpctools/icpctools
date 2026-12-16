@@ -27,6 +27,7 @@ public class Info extends ContestObject implements IInfo {
 	private static final String LOCATION = "location";
 	private static final String SCOREBOARD_TYPE = "scoreboard_type";
 	private static final String RGB = "rgb";
+	private static final String MAIN_SCOREBOARD_GROUP_ID = "main_scoreboard_group_id";
 
 	private String name;
 	private String formalName;
@@ -43,6 +44,7 @@ public class Info extends ContestObject implements IInfo {
 	private FileReferenceList banner;
 	private FileReferenceList logo;
 	private String rgb;
+	private String mainScoreboardGroupId;
 	private Color colorVal;
 
 	@Override
@@ -105,6 +107,10 @@ public class Info extends ContestObject implements IInfo {
 			colorVal = Color.BLACK;
 			return colorVal;
 		}
+	}
+
+	public String getMainScoreboardGroupId() {
+		return mainScoreboardGroupId;
 	}
 
 	public Long getStartTime() {
@@ -273,6 +279,9 @@ public class Info extends ContestObject implements IInfo {
 		} else if (name2.equals(BANNER)) {
 			banner = parseFileReference(value);
 			return true;
+		} else if (name2.equals(MAIN_SCOREBOARD_GROUP_ID)) {
+			mainScoreboardGroupId = (String) value;
+			return true;
 		}
 
 		return false;
@@ -294,6 +303,7 @@ public class Info extends ContestObject implements IInfo {
 		i.penalty = penalty;
 		i.location = location;
 		i.scoreboardType = scoreboardType;
+		i.mainScoreboardGroupId = mainScoreboardGroupId;
 		return i;
 	}
 
@@ -342,6 +352,9 @@ public class Info extends ContestObject implements IInfo {
 			props.add(LOCATION, location.getJSON());
 
 		props.addLiteralString(RGB, rgb);
+
+		if (mainScoreboardGroupId != null)
+			props.addString(MAIN_SCOREBOARD_GROUP_ID, mainScoreboardGroupId);
 
 		props.addFileRef(LOGO, logo);
 		props.addFileRef(BANNER, banner);
