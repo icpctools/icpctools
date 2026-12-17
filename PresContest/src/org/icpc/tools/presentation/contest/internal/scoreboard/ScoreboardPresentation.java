@@ -326,7 +326,7 @@ public class ScoreboardPresentation extends AbstractScrollingScoreboardPresentat
 		IContest contest = getContest();
 		IProblem[] p = contest.getProblems();
 		for (int i = 0; i < p.length; i++) {
-			if (contest.getResult(selected, i).isFirstToSolve())
+			if (contest.getProblemData(selected, i).isFirstToSolve())
 				list.add(ss + p[i].getLabel());
 		}
 

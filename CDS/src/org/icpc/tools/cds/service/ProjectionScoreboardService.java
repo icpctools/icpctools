@@ -6,7 +6,7 @@ import org.icpc.tools.contest.model.ContestUtil;
 import org.icpc.tools.contest.model.IContestObject;
 import org.icpc.tools.contest.model.IJudgementType;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.feed.JSONEncoder;
@@ -75,7 +75,7 @@ public class ProjectionScoreboardService {
 			pw.write("  \"problems\":[");
 			boolean first = true;
 			for (int pn = 0; pn < numProblems; pn++) {
-				IResult r = contest.getResult(team, pn);
+				IProblemData r = contest.getProblemData(team, pn);
 				if (r.getNumSubmissions() > 0) {
 					if (first)
 						first = false;

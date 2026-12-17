@@ -5,7 +5,7 @@ import java.io.PrintWriter;
 import org.icpc.tools.contest.model.ContestUtil;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 
@@ -37,7 +37,7 @@ public class RSSWriter {
 		String description = team.getActualDisplayName() + " solved problem " + p.getLabel() + " (" + p.getName()
 				+ ") in " + ContestUtil.getTimeInMin(r.getContestTime()) + " minutes";
 
-		IResult result = contest.getResult(team, pInd);
+		IProblemData result = contest.getProblemData(team, pInd);
 		int attempts = result.getNumSubmissions();
 		if (attempts < 2)
 			description += " on the first attempt!";

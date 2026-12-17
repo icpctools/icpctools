@@ -39,7 +39,7 @@ public class ContestUtil {
 	 * @param r
 	 * @return
 	 */
-	public static boolean isRecent(IContest c, IResult r) {
+	public static boolean isRecent(IContest c, IProblemData r) {
 		if (r.getNumSubmissions() == 0)
 			return false;
 

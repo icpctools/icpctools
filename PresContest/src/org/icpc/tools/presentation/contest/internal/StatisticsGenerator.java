@@ -11,7 +11,7 @@ import org.icpc.tools.contest.Trace;
 import org.icpc.tools.contest.model.ContestUtil;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.ITeam;
 
 public class StatisticsGenerator {
@@ -71,7 +71,7 @@ public class StatisticsGenerator {
 		for (ITeam team : contest.getTeams()) {
 			boolean b = false;
 			for (int j = 0; j < numProblems; j++) {
-				IResult r = contest.getResult(team, j);
+				IProblemData r = contest.getProblemData(team, j);
 				totalSubmissions += r.getNumSubmissions();
 				if (r.isSolved()) {
 					totalSolved++;

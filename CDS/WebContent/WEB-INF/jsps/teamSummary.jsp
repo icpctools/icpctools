@@ -106,9 +106,11 @@
                                     <%= st.getRank() %>
                                 </td>
 
-                                <% for (int j = 0; j < numProblems; j++) {
-                                IResult r = contest.getResult(team, j);
-                                String time = ContestUtil.getTime(r.getContestTime()); %>
+                                <%
+                                for (int j = 0; j < numProblems; j++) {
+                                	IProblemData r = contest.getProblemData(team, j);
+                                    String time = ContestUtil.getTime(r.getContestTime());
+                                %>
 
                                 <td <% if (r.isFirstToSolve()) { %> class="text-right bg-success"
                                     <% } else if (r.isSolved()) { %> class="text-right table-success"

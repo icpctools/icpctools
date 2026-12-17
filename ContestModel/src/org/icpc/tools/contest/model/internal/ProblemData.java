@@ -5,11 +5,11 @@ import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IJudgement;
 import org.icpc.tools.contest.model.IJudgementType;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.Status;
 
-public class Result implements IResult {
+public class ProblemData implements IProblemData {
 	private Status status = Status.UNATTEMPTED;
 	private int numPending;
 	private int numJudged;
@@ -20,7 +20,7 @@ public class Result implements IResult {
 	private boolean isFTS;
 	private boolean isSolved;
 
-	public Result() {
+	public ProblemData() {
 		super();
 	}
 
@@ -128,10 +128,10 @@ public class Result implements IResult {
 
 	@Override
 	public boolean equals(Object obj) {
-		if (!(obj instanceof Result))
+		if (!(obj instanceof ProblemData))
 			return false;
 
-		IResult r = (IResult) obj;
+		IProblemData r = (IProblemData) obj;
 
 		if (getNumSubmissions() != r.getNumSubmissions())
 			return false;

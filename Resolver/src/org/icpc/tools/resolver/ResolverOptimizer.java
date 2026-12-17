@@ -8,7 +8,7 @@ import org.icpc.tools.contest.model.FreezeFilter;
 import org.icpc.tools.contest.model.IJudgement;
 import org.icpc.tools.contest.model.IJudgementType;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
@@ -161,7 +161,7 @@ public class ResolverOptimizer {
 					continue;
 
 				int probIndex = contest.getProblemIndex(submission.getProblemId());
-				IResult result = contest.getResult(team, probIndex);
+				IProblemData result = contest.getProblemData(team, probIndex);
 
 				if (result.getNumPending() == 0) {
 					updateSubmissionJudgements(submission, finalContest, contest);
@@ -205,7 +205,7 @@ public class ResolverOptimizer {
 		for (int i = 0; i < standings.length; i++) {
 			List<Integer> list = new ArrayList<>();
 			for (int j = 0; j < problems.length; j++) {
-				IResult r1 = contest.getResult(standings[i].getTeam(), j);
+				IProblemData r1 = contest.getProblemData(standings[i].getTeam(), j);
 				if (r1.getNumPending() > 0) {
 					list.add(j);
 				}
@@ -372,7 +372,7 @@ public class ResolverOptimizer {
 				if (is.teamId.equals(team.getId())) {
 					List<Integer> list = new ArrayList<>();
 					for (int j : is.problemIds) {
-						IResult r1 = contest.getResult(team, j);
+						IProblemData r1 = contest.getProblemData(team, j);
 						if (r1.getNumPending() > 0) {
 							list.add(j);
 						}
@@ -393,7 +393,7 @@ public class ResolverOptimizer {
 
 			// otherwise, default to pick left
 			for (int j = 0; j < problems.length; j++) {
-				IResult r1 = contest.getResult(team, j);
+				IProblemData r1 = contest.getProblemData(team, j);
 				if (r1.getNumPending() > 0) {
 					return new Resolve(team.getId(), problems[j].getId());
 				}

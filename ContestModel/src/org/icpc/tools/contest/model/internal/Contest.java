@@ -35,7 +35,7 @@ import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IProblemSummary;
 import org.icpc.tools.contest.model.IResolveInfo;
 import org.icpc.tools.contest.model.IResolverSelection;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IRun;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.IStartStatus;
@@ -73,7 +73,7 @@ public class Contest implements IContest {
 	private IResolveInfo resolveInfo;
 	private IResolverSelection resolveSelection;
 
-	private Result[][] problemData;
+	private ProblemData[][] problemData;
 	private TeamResult[] teamResults;
 	private ProblemSummary[] resultSummary;
 	private IStanding[] standings;
@@ -1020,20 +1020,20 @@ public class Contest implements IContest {
 	}
 
 	@Override
-	public IResult getResult(ITeam team, int problemIndex) {
+	public IProblemData getProblemData(ITeam team, int problemIndex) {
 		int teamIndex = getTeamIndex(team.getId());
-		return getResult(teamIndex, problemIndex);
+		return getProblemData(teamIndex, problemIndex);
 	}
 
-	public IResult getResult(ITeam team, String problemId) {
+	public IProblemData getProblemData(ITeam team, String problemId) {
 		int teamIndex = getTeamIndex(team.getId());
 		int problemIndex = getProblemIndex(problemId);
-		return getResult(teamIndex, problemIndex);
+		return getProblemData(teamIndex, problemIndex);
 	}
 
 	@Override
-	public IResult getResult(int teamIndex, int problemIndex) {
-		Result[][] tempResults = problemData;
+	public IProblemData getProblemData(int teamIndex, int problemIndex) {
+		ProblemData[][] tempResults = problemData;
 		if (tempResults != null)
 			return tempResults[teamIndex][problemIndex];
 
@@ -1075,10 +1075,10 @@ public class Contest implements IContest {
 			int numTeams = getNumTeams();
 			int numProblems = getNumProblems();
 
-			Result[][] tempProblemData = new Result[numTeams][numProblems];
+			ProblemData[][] tempProblemData = new ProblemData[numTeams][numProblems];
 			for (int i = 0; i < numTeams; i++) {
 				for (int j = 0; j < numProblems; j++)
-					tempProblemData[i][j] = new Result();
+					tempProblemData[i][j] = new ProblemData();
 			}
 			TeamResult[] tempTeamResults = new TeamResult[numTeams];
 
