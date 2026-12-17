@@ -14,3 +14,12 @@ java_test(
         "//testlib:guava_junit_truth",
     ],
 )
+
+java_test(
+    name = "AwardUtilTest",
+    srcs = ["org/icpc/tools/contest/model/util/AwardUtilTest.java"],
+    deps = [
+        ":contestModel",
+        "//testlib:guava_junit_truth",
+    ],
+)
