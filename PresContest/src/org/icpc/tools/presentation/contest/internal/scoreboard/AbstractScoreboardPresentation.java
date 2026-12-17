@@ -21,7 +21,7 @@ import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IOrganization;
 import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IProblemSummary;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.Status;
@@ -520,7 +520,7 @@ public abstract class AbstractScoreboardPresentation extends TitledPresentation 
 				g.setStroke(new BasicStroke(1));
 			}
 
-			IResult r = contest.getResult(team, curProblem);
+			IProblemData r = contest.getProblemData(team, curProblem);
 			if (r.getNumSubmissions() > 0) {
 				// the team has a status other than null for the current problem; build a string
 				// to go in the round rectangle displaying the submission status

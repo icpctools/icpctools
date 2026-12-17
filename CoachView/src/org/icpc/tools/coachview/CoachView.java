@@ -56,7 +56,7 @@ import org.icpc.tools.contest.model.IJudgement;
 import org.icpc.tools.contest.model.IOrganization;
 import org.icpc.tools.contest.model.IPerson;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
@@ -392,7 +392,7 @@ public class CoachView extends Panel {
 		for (int curProblem = 0; curProblem < numProblems; curProblem++) {
 			int xx = (d.width - (cubeWidth + GAP) * numProblems) / 2 + curProblem * (cubeWidth + GAP);
 
-			IResult r = contest.getResult(team, curProblem);
+			IProblemData r = contest.getProblemData(team, curProblem);
 			if (r.getNumSubmissions() > 0) {
 				s = r.getNumSubmissions() + "";
 				if (r.getContestTime() > 0)

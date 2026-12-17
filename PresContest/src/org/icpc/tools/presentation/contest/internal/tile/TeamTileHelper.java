@@ -20,7 +20,7 @@ import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IOrganization;
 import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IProblemSummary;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
@@ -327,7 +327,7 @@ public class TeamTileHelper {
 		FontMetrics problemFm = g.getFontMetrics();
 
 		for (int i = 0; i < numProblems; i++) {
-			IResult r = contest.getResult(team, i);
+			IProblemData r = contest.getProblemData(team, i);
 			if (!preRendering && !g.getClip().intersects(xx + (int) (w * i), y, w, h)) {
 				continue;
 			}
@@ -438,7 +438,7 @@ public class TeamTileHelper {
 		g.drawString(label, (w - fm.stringWidth(label)) / 2 - 1, (h + fm.getAscent()) / 2 - 1);
 	}
 
-	private void paintRecentResultBackground(Graphics2D g, int kk, IResult r, IProblem problem, int x, int y, int w,
+	private void paintRecentResultBackground(Graphics2D g, int kk, IProblemData r, IProblem problem, int x, int y, int w,
 			int h, int arc) {
 		Color c = null;
 		int k = kk;
@@ -468,7 +468,7 @@ public class TeamTileHelper {
 		g.fillRoundRect(x, y, w - 3, h - 1, arc, arc);
 	}
 
-	private void paintResultText(Graphics2D g, IResult r, int x, int y, int w, int h, int arc, FontMetrics fm) {
+	private void paintResultText(Graphics2D g, IProblemData r, int x, int y, int w, int h, int arc, FontMetrics fm) {
 		g.setColor(lightMode ? Color.BLACK : Color.WHITE);
 		String s = "";
 
@@ -502,7 +502,7 @@ public class TeamTileHelper {
 	}
 
 	// TODO: remove the duplicate implementations
-	private void paintResult(Graphics2D g, IResult r, IProblem problem, int w, int h, int arc, FontMetrics fm) {
+	private void paintResult(Graphics2D g, IProblemData r, IProblem problem, int w, int h, int arc, FontMetrics fm) {
 		Color c = null;
 		if (r.isSolved()) {
 			if (r.isFirstToSolve())

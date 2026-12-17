@@ -16,7 +16,7 @@ import org.icpc.tools.contest.model.IOrganization;
 import org.icpc.tools.contest.model.IProblem;
 import org.icpc.tools.contest.model.IResolveInfo;
 import org.icpc.tools.contest.model.IResolveInfo.PredeterminedStep;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
@@ -260,7 +260,7 @@ public class ResolverLogic {
 					continue;
 
 				int probIndex = contest.getProblemIndex(submission.getProblemId());
-				IResult result = contest.getResult(team, probIndex);
+				IProblemData result = contest.getProblemData(team, probIndex);
 
 				if (result.getNumPending() == 0) {
 					IJudgement[] sjs = finalContest.getJudgementsBySubmissionId(submission.getId());
@@ -310,7 +310,7 @@ public class ResolverLogic {
 
 		ITeam team = submissionInfo.getTeam();
 		String problemId = submissionInfo.getProblemId();
-		IResult r = contest.getResult(team, problemId);
+		IProblemData r = contest.getProblemData(team, problemId);
 
 		// check if the specified submission is "pending"
 		if (r.getNumPending() == 0) {
@@ -337,7 +337,7 @@ public class ResolverLogic {
 
 				// there may be more submissions from this team for this problem so no break
 
-				IResult newResult = contest.getResult(team, problemId);
+				IProblemData newResult = contest.getProblemData(team, problemId);
 				if (newResult.getScore() > r.getScore()) {
 					break;
 				}
@@ -345,10 +345,10 @@ public class ResolverLogic {
 		}
 
 		// get the newly-computed result for the current team on the specified problem
-		IResult newResult = contest.getResult(team, problemId);
+		IProblemData newResult = contest.getProblemData(team, problemId);
 
 		// get the equivalent information out of the final contest
-		IResult finalResult = finalContest.getResult(team, problemId);
+		IProblemData finalResult = finalContest.getProblemData(team, problemId);
 
 		// double check that the two match
 		if (newResult.isSolved() != finalResult.isSolved())
@@ -712,7 +712,7 @@ public class ResolverLogic {
 			if (row > contest.getOrderOf(team))
 				return false;
 			for (int i = 0; i < numProblems; i++) {
-				IResult r = contest.getResult(team, i);
+				IProblemData r = contest.getProblemData(team, i);
 				if (r.getNumPending() > 0)
 					return false;
 			}
@@ -885,7 +885,7 @@ public class ResolverLogic {
 				if (ps.teamLabel.equals(team.getLabel())) {
 					int pInd = contest.getProblemIndexByLabel(ps.problemLabel);
 					if (pInd >= 0) {
-						IResult r1 = contest.getResult(team, pInd);
+						IProblemData r1 = contest.getProblemData(team, pInd);
 						if (r1.getNumPending() > 0) {
 							return new SubmissionInfo(team, problems[pInd].getId());
 						}
@@ -895,7 +895,7 @@ public class ResolverLogic {
 
 			// otherwise, default to pick left
 			for (int j = 0; j < numProblems; j++) {
-				IResult r1 = contest.getResult(team, j);
+				IProblemData r1 = contest.getProblemData(team, j);
 				if (r1.getNumPending() > 0) {
 					return new SubmissionInfo(team, problems[j].getId());
 				}

@@ -82,7 +82,7 @@ public class Scoreboard {
 			pw.write("  \"problems\":[");
 			boolean first = true;
 			for (int pn = 0; pn < numProblems; pn++) {
-				IResult r = contest.getResult(team, pn);
+				IProblemData r = contest.getProblemData(team, pn);
 				if (r.getNumSubmissions() > 0) {
 					if (first)
 						first = false;

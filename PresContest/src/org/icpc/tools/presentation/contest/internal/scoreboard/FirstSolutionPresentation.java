@@ -23,7 +23,7 @@ import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.contest.model.feed.ContestSource;
-import org.icpc.tools.contest.model.internal.Result;
+import org.icpc.tools.contest.model.internal.ProblemData;
 import org.icpc.tools.presentation.contest.internal.Animator;
 import org.icpc.tools.presentation.contest.internal.ImageHelper;
 import org.icpc.tools.presentation.contest.internal.ShadedRectangle;
@@ -413,7 +413,7 @@ public class FirstSolutionPresentation extends AbstractScoreboardPresentation {
 		if (fs.time < 0)
 			return;
 
-		Result result = new Result() {
+		ProblemData result = new ProblemData() {
 			@Override
 			public boolean isFirstToSolve() {
 				return true;
