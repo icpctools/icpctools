@@ -16,10 +16,17 @@ public class Scoreboard {
 	}
 
 	/**
-	 * Outputs the current/latest scoreboard.
+	 * Outputs the current default scoreboard.
 	 */
 	public static void writeScoreboard(PrintWriter pw, IContest contest) {
-		IStanding[] standings = contest.getStandings();
+		writeScoreboard(pw, contest, null);
+	}
+
+	/**
+	 * Outputs the current scoreboard for a specific group.
+	 */
+	public static void writeScoreboard(PrintWriter pw, IContest contest, String groupId) {
+		IStanding[] standings = contest.getStandings(groupId);
 		int numProblems = contest.getNumProblems();
 
 		pw.write("{");

@@ -177,9 +177,15 @@ public class ContestRESTService extends HttpServlet {
 				ContestFeedService.doStream(request, filter, pw, contest, ind, cc);
 				return;
 			} else if ("scoreboard".equals(segments[1])) {
+				String groupId = request.getParameter("group_id");
+				if (groupId != null && contest.getGroupById(groupId) == null) {
+					response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid group id");
+					return;
+				}
+
 				cc.incrementScoreboard();
 				response.setContentType("application/json");
-				Scoreboard.writeScoreboard(response.getWriter(), contest);
+				Scoreboard.writeScoreboard(response.getWriter(), contest, groupId);
 				return;
 			} else if ("access".equals(segments[1])) {
 				response.setContentType("application/json");
