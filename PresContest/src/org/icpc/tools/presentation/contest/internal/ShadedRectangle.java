@@ -17,7 +17,7 @@ import org.icpc.tools.contest.model.ContestUtil;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.scoreboard.AbstractScoreboardPresentation;
@@ -92,7 +92,7 @@ public class ShadedRectangle {
 		return new MyGradientPaint(i, 0, 0, c, 0, h, Utility.darker(c, 0.55f));
 	}
 
-	public static void drawRoundRect(Graphics2D g, int x, int y, int w, int h, IContest contest, IResult result,
+	public static void drawRoundRect(Graphics2D g, int x, int y, int w, int h, IContest contest, IProblemData result,
 			IProblem problem, long time, String s) {
 		Float percent = null;
 		if (contest.getScoreboardType() == ScoreboardType.SCORE && problem.getMaxScore() != null) {

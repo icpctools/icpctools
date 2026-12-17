@@ -27,7 +27,7 @@ import org.icpc.tools.contest.model.IGroup;
 import org.icpc.tools.contest.model.IJudgement;
 import org.icpc.tools.contest.model.IJudgementType;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
@@ -387,7 +387,7 @@ public class EventFeedUtil {
 		Trace.trace(Trace.USER, "Problem Summary:");
 		for (int i = 0; i < contest.getNumProblems(); i++) {
 			IProblem p = contest.getProblems()[i];
-			IResult r = contest.getResult(team, i);
+			IProblemData r = contest.getProblemData(team, i);
 			String s = "   " + p.getLabel();
 			if (r.getNumSubmissions() > 0) {
 				s += " (submissions: " + r.getNumSubmissions();

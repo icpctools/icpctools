@@ -16,7 +16,7 @@ import org.icpc.tools.contest.model.ContestUtil;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IJudgementType;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.contest.model.Status;
@@ -137,7 +137,7 @@ public class TeamSummaryPrint {
 						}
 					}
 				}
-				IResult result = contest.getResult(team, pInd);
+				IProblemData result = contest.getProblemData(team, pInd);
 
 				gc.setForeground(gc.getDevice().getSystemColor(SWT.COLOR_BLACK));
 				if (result.isFirstToSolve())

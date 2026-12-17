@@ -12,7 +12,7 @@ import org.icpc.tools.contest.model.ContestUtil;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IContestListener;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
@@ -357,7 +357,7 @@ public class JudgePresentation extends AbstractScoreboardPresentation {
 
 		for (int j = 0; j < numProblems; j++) {
 			int xx = indent + j * (cubeWidth + CUBE_INSET);
-			IResult r = contest.getResult(team, j);
+			IProblemData r = contest.getProblemData(team, j);
 
 			if (problems[j].getId().equals(run.submission.getProblemId())) {
 				String s = ContestUtil.getTime(run.submission.getContestTime());

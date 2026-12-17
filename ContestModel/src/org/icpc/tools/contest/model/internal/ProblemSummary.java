@@ -1,7 +1,7 @@
 package org.icpc.tools.contest.model.internal;
 
 import org.icpc.tools.contest.model.IProblemSummary;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.Status;
 
 public class ProblemSummary implements IProblemSummary {
@@ -51,7 +51,7 @@ public class ProblemSummary implements IProblemSummary {
 		return numPending + numFailed + numSolved;
 	}
 
-	public void addResult(IResult result) {
+	public void addResult(IProblemData result) {
 		if (result == null)
 			return;
 

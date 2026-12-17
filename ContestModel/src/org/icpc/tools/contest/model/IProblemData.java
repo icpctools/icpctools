@@ -3,7 +3,7 @@ package org.icpc.tools.contest.model;
 /**
  * A result tracks the current state for a specific team working on a specific problem.
  */
-public interface IResult {
+public interface IProblemData {
 	/**
 	 * Return the total number of submissions.
 	 *

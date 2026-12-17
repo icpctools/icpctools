@@ -10,7 +10,7 @@ import java.util.Comparator;
 
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IResult;
+import org.icpc.tools.contest.model.IProblemData;
 import org.icpc.tools.contest.model.ITeam;
 import org.icpc.tools.presentation.contest.internal.AbstractICPCPresentation;
 
@@ -94,7 +94,7 @@ public class ProblemSummaryPresentation extends AbstractICPCPresentation {
 
 				if (probs[i].getProblem() != null) {
 					for (ITeam team : contest.getTeams()) {
-						IResult r = contest.getResult(team, i);
+						IProblemData r = contest.getProblemData(team, i);
 						stats[0] += r.getNumSubmissions();
 
 						if (r.isFirstToSolve())

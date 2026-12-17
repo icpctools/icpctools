@@ -590,7 +590,7 @@ public interface IContest {
 	 * @param problemIndex
 	 * @return
 	 */
-	IResult getResult(int teamIndex, int problemIndex);
+	IProblemData getProblemData(int teamIndex, int problemIndex);
 
 	/**
 	 * Return the result of a given problem for this team.
@@ -599,7 +599,7 @@ public interface IContest {
 	 * @param problemIndex
 	 * @return
 	 */
-	IResult getResult(ITeam team, int problemIndex);
+	IProblemData getProblemData(ITeam team, int problemIndex);
 
 	/**
 	 * Return a summary of the results for a given problem.
