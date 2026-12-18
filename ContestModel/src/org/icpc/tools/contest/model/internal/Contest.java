@@ -7,6 +7,7 @@ import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -76,7 +77,7 @@ public class Contest implements IContest {
 	private Result[][] problemData;
 	private TeamResult[] teamResults;
 	private ProblemSummary[] resultSummary;
-	private IStanding[] standings;
+	private Map<String, IStanding[]> standings;
 	private ITeam[] orderedTeams;
 	private String[] fts;
 	private ISubmission[] lastSubmissions;
@@ -1169,33 +1170,46 @@ public class Contest implements IContest {
 		}
 	}
 
-	private void calculateStandings() {
+	/**
+	 * groupId may be null (the default teams), the main scoreboard group id, or a valid group id.
+	 *
+	 * @param groupId
+	 */
+	private void calculateStandings(String groupId) {
 		synchronized (data) {
-			if (standings != null)
+			if (standings != null && standings.containsKey(groupId))
 				return;
+
+			if (standings == null)
+				standings = new HashMap<String, IStanding[]>();
 
 			if (problemData == null) {
 				calculateProblemData();
 			}
 
 			int numTeams = getNumTeams();
-			int visibleTeams = 0;
+			List<Standing> tempStandings = new ArrayList<Standing>(numTeams);
 			for (int i = 0; i < numTeams; i++) {
-				if (!isTeamHidden(teams[i]))
-					visibleTeams++;
-			}
+				boolean teamIsInGroup = false;
+				if (groupId == null) {
+					teamIsInGroup = !isTeamHidden(teams[i]);
+				} else {
+					for (String gId : teams[i].getGroupIds()) {
+						if (gId.equals(groupId)) {
+							teamIsInGroup = true;
+							break;
+						}
+					}
+				}
 
-			Standing[] tempStandings = new Standing[visibleTeams];
-			int j = 0;
-			for (int i = 0; i < numTeams; i++) {
-				if (!isTeamHidden(teams[i])) {
-					tempStandings[j++] = new Standing(teamResults[i]);
+				if (teamIsInGroup) {
+					tempStandings.add(new Standing(teamResults[i]));
 				}
 			}
 
-			Ranking.rankIt(getScoreboardType(), tempStandings);
-
-			standings = tempStandings;
+			IStanding[] st = tempStandings.toArray(new IStanding[0]);
+			Ranking.rankIt(getScoreboardType(), st);
+			standings.put(groupId, st);
 		}
 	}
 
@@ -1326,17 +1340,27 @@ public class Contest implements IContest {
 
 	@Override
 	public IStanding[] getStandings() {
-		IStanding[] tempStandings = standings;
-		if (tempStandings != null)
-			return tempStandings;
+		return getStandings(getMainScoreboardGroupId());
+	}
+
+	@Override
+	public IStanding[] getStandings(String groupId) {
+		// check for invalid group
+		if (groupId != null && getGroupById(groupId) == null) {
+			return null;
+		}
+
+		Map<String, IStanding[]> tempStandings = standings;
+		if (tempStandings != null && tempStandings.containsKey(groupId))
+			return tempStandings.get(groupId);
 
 		synchronized (data) {
-			if (standings != null)
-				return standings;
+			if (standings != null && standings.containsKey(groupId))
+				return standings.get(groupId);
 
-			calculateStandings();
+			calculateStandings(groupId);
 
-			return standings;
+			return standings.get(groupId);
 		}
 	}
 

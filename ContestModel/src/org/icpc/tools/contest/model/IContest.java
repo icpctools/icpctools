@@ -400,11 +400,19 @@ public interface IContest {
 	ITeamResult getTeamResult(ITeam team);
 
 	/**
-	 * Returns the current contest standings.
+	 * Returns the current contest standings for the default scoreboard.
 	 *
 	 * @return contest standings
 	 */
 	IStanding[] getStandings();
+
+	/**
+	 * Returns the current contest standings for the given group.
+	 *
+	 * @param groupId a group id
+	 * @return contest standings
+	 */
+	IStanding[] getStandings(String groupId);
 
 	/**
 	 * Returns the current standing for the given team.
