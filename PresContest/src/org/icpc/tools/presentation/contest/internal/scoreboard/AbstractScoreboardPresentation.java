@@ -20,11 +20,10 @@ import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IOrganization;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IProblemSummary;
 import org.icpc.tools.contest.model.IProblemData;
+import org.icpc.tools.contest.model.IProblemSummary;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.contest.model.resolver.SelectType;
 import org.icpc.tools.contest.model.util.AwardUtil;
 import org.icpc.tools.presentation.contest.internal.Animator;
@@ -576,14 +575,14 @@ public abstract class AbstractScoreboardPresentation extends TitledPresentation 
 			IProblemSummary ps = contest.getProblemSummary(curProblem);
 			if (ps.getNumPending() > 0)
 				ShadedRectangle.drawRoundRect(g, xx, rowH + CUBE_INSET / 2 - 1 - cubeHeight * 5 / 4, cubeWidth, cubeHeight,
-						contest, Status.SUBMITTED, ps.getPendingContestTime(), getTimeMs(), ps.getNumPending() + "");
+						contest, false, ps.getPendingContestTime(), getTimeMs(), ps.getNumPending() + "");
 			else
 				ShadedRectangle.drawRoundRectPlain(g, xx, rowH + CUBE_INSET / 2 - 1 - cubeHeight * 5 / 4, cubeWidth,
 						cubeHeight, "");
 
 			if (ps.getNumSolved() > 0)
-				ShadedRectangle.drawRoundRect(g, xx, rowH + CUBE_INSET / 2 - 1, cubeWidth, cubeHeight, contest,
-						Status.SOLVED, ps.getSolvedContestTime(), getTimeMs(), ps.getNumSolved() + "");
+				ShadedRectangle.drawRoundRect(g, xx, rowH + CUBE_INSET / 2 - 1, cubeWidth, cubeHeight, contest, true,
+						ps.getSolvedContestTime(), getTimeMs(), ps.getNumSolved() + "");
 			else
 				ShadedRectangle.drawRoundRectPlain(g, xx, rowH + CUBE_INSET / 2 - 1, cubeWidth, cubeHeight, "");
 		}

@@ -398,7 +398,7 @@ public class CoachView extends Panel {
 				if (r.getContestTime() > 0)
 					s += "\u200A-\u200A" + ContestUtil.getTime(r.getContestTime());
 
-				ShadedRectangle.drawRoundRect(g, xx, y, cubeWidth, cubeHeight, contest, r, 0, s);
+				ShadedRectangle.drawRoundRect(g, xx, y, cubeWidth, cubeHeight, contest, problems[curProblem], r, 0, s);
 			} else {
 				ShadedRectangle.drawRoundRectPlain(g, xx, y, cubeWidth, cubeHeight, problems[curProblem].getLabel());
 			}
