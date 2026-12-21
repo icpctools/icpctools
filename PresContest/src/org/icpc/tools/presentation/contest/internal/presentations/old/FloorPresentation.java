@@ -15,7 +15,6 @@ import org.icpc.tools.contest.model.ICPCColors;
 import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.presentation.contest.internal.AbstractICPCPresentation;
 import org.icpc.tools.presentation.contest.internal.ICPCFont;
 
@@ -78,8 +77,7 @@ public class FloorPresentation extends AbstractICPCPresentation {
 
 				if (lastRun != null) {
 					if (ContestUtil.isRecent(contest, lastRun)) {
-						Status status = ContestUtil.getStatus(contest, lastRun);
-						return ICPCColors.getStatusColor(status, getTimeMs() * 16 + teamId.hashCode() * 9);
+						return ICPCColors.getPaint(contest, lastRun, 50, getTimeMs() + teamId.hashCode() * 9);
 					}
 				}
 				return Color.BLACK;

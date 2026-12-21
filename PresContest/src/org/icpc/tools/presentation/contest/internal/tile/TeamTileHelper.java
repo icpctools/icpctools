@@ -1,10 +1,12 @@
 package org.icpc.tools.presentation.contest.internal.tile;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Paint;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.lang.ref.SoftReference;
@@ -19,12 +21,11 @@ import org.icpc.tools.contest.model.IContest;
 import org.icpc.tools.contest.model.IContest.ScoreboardType;
 import org.icpc.tools.contest.model.IOrganization;
 import org.icpc.tools.contest.model.IProblem;
-import org.icpc.tools.contest.model.IProblemSummary;
 import org.icpc.tools.contest.model.IProblemData;
+import org.icpc.tools.contest.model.IProblemSummary;
 import org.icpc.tools.contest.model.IStanding;
 import org.icpc.tools.contest.model.ISubmission;
 import org.icpc.tools.contest.model.ITeam;
-import org.icpc.tools.contest.model.Status;
 import org.icpc.tools.contest.model.internal.Contest;
 import org.icpc.tools.contest.model.internal.FileReference;
 import org.icpc.tools.presentation.contest.internal.ICPCColors;
@@ -133,12 +134,15 @@ public class TeamTileHelper {
 		if (submission != null) {
 			long age = timeMs - submission.getTime();
 			if (age > 0 && age < 30000) {
-				Status status = ContestUtil.getStatus(contest, submission);
-				Color c = ICPCColors.getStatusColor(status, age);
-				if (c != null) {
-					gg.setColor(c);
+				Paint paint = org.icpc.tools.contest.model.ICPCColors.getPaint(contest, submission, tileDim.height, timeMs);
+				if (paint != null) {
+					// fade over 30s
+					Graphics2D g3 = (Graphics2D) gg.create();
+					g3.setComposite(AlphaComposite.SrcOver.derive((30000f - age) / 30000f));
+					g3.setPaint(paint);
 					int arc = tileDim.width / 40;
-					gg.fillRoundRect(0, 0, tileDim.width, tileDim.height, arc, arc);
+					g3.fillRoundRect(0, 0, tileDim.width, tileDim.height, arc, arc);
+					g3.dispose();
 				}
 			}
 		}
