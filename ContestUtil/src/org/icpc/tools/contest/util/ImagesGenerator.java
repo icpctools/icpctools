@@ -1000,7 +1000,8 @@ public class ImagesGenerator {
 			}
 		}
 
-		xx += tmpImg.getWidth() + pad;
+		if (tmpImg != null)
+			xx += tmpImg.getWidth() + pad;
 		for (int j = 0; j < 3; j++) {
 			BufferedImage image = contest.getBannerImage(sq * 5, sq, TAGS[j], true, true);
 			if (image != null) {
