@@ -621,7 +621,7 @@ public class PresentationServer {
 
 								Long start = c.getStartTime();
 								if (start != null)
-									time = time + (int) (start - System.currentTimeMillis());
+									time += Math.round((System.currentTimeMillis() - start) * c.getTimeMultiplier());
 								else
 									Trace.trace(Trace.WARNING, "Attempt to set relative time on unscheduled contest");
 							} else if (timeStr.endsWith("e")) {
