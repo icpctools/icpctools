@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <project basedir="." default="dist" name="org.icpc.tools.contest.util">
    <property name="contest.model" value="../ContestModel"/>
+   <property name="presentation.contest" value="../PresContest"/>
    <import file="${contest.model}/common.xml"/>
    <property name="title" value="ICPC Contest Utilities"/>
    <property name="jar.name" value="contestUtil"/>
    <target name="stage">
       <copy todir="staging">
          <fileset dir="${contest.model}/staging"/>
+         <fileset dir="${presentation.contest}/staging"/>
 	 <fileset dir="${contest.model}/lib" excludes="**/BUILD"/>
       </copy>
    </target>
