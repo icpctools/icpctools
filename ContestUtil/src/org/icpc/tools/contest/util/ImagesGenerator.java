@@ -38,6 +38,7 @@ import org.icpc.tools.contest.model.feed.DiskContestSource;
 import org.icpc.tools.contest.model.internal.Contest;
 import org.icpc.tools.contest.model.internal.FileReference;
 import org.icpc.tools.contest.model.internal.SVGUtil;
+import org.icpc.tools.presentation.contest.internal.ICPCColors;
 
 import com.github.weisj.jsvg.SVGDocument;
 
@@ -66,7 +67,7 @@ public class ImagesGenerator {
 	private static final Dimension DOMJUDGE_ICON = new Dimension(64, 64);
 	private static final Dimension TILE = new Dimension(160, 160);
 
-	private static final String[] TAGS = new String[] { FileReference.TAG_DARK, null, FileReference.TAG_LIGHT };
+	private static final String[] TAGS = new String[] { FileReference.TAG_DARK, null, FileReference.TAG_LIGHT, FileReference.TAG_LIGHT };
 
 	private static BufferedImage icpcLogo, logo;
 
@@ -932,7 +933,7 @@ public class ImagesGenerator {
 		int pad = 3;
 		int th = 25;
 		int w = (sq + pad * 2) * numOrganizations;
-		int h = (sq + pad * 2) * 3 + th * 2;
+		int h = (sq + pad * 2) * 4 + th * 2;
 		BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_BGR);
 		Graphics2D g = createBasicGraphic(img, true);
 		g.fillRect(0, 0, w, sq + pad * 2 + th * 2);
@@ -940,6 +941,8 @@ public class ImagesGenerator {
 		g.fillRect(0, th + sq + pad * 2, w, sq + pad * 2);
 		g.setColor(Color.WHITE);
 		g.fillRect(0, th + sq * 2 + pad * 4, w, sq + pad * 2);
+		g.setColor(ICPCColors.SELECTION_COLOR);
+		g.fillRect(0, th + sq * 3 + pad * 6, w, sq + pad * 2);
 		g.setColor(new Color(200, 200, 200));
 		Font font = masterFont.deriveFont(Font.BOLD, 16f);
 		g.setFont(font);
@@ -954,7 +957,7 @@ public class ImagesGenerator {
 			s = organizations[i].getId();
 			g.drawString(s, x + (sq - fm.stringWidth(s)) / 2, baseline2);
 
-			for (int j = 0; j < 3; j++) {
+			for (int j = 0; j < 4; j++) {
 				BufferedImage logoImg = organizations[i].getLogoImage(sq, sq, TAGS[j], true, true);
 				if (logoImg != null) {
 					g.drawImage(logoImg, x + (sq - logoImg.getWidth()) / 2,
@@ -1000,7 +1003,8 @@ public class ImagesGenerator {
 			}
 		}
 
-		xx += tmpImg.getWidth() + pad;
+		if (tmpImg != null)
+			xx += tmpImg.getWidth() + pad;
 		for (int j = 0; j < 3; j++) {
 			BufferedImage image = contest.getBannerImage(sq * 5, sq, TAGS[j], true, true);
 			if (image != null) {

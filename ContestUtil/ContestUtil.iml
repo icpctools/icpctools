@@ -6,6 +6,7 @@
       <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
     </content>
     <orderEntry type="inheritedJdk" />
+    <orderEntry type="module" module-name="PresContest" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="ContestModel" />
     <orderEntry type="module-library">
